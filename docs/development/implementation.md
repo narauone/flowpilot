@@ -267,6 +267,8 @@ GeofenceTracker integrates with Google Play Services GeofencingClient to registe
 
 The geofence editor stages Android text shares in memory and applies a selected point in one trigger update. MapsLinks ignores camera coordinates and restricts HTTPS redirect destinations. PlaceLookup uses the system geocoder with an optional local bounding box, Photon on request and optional Google Place Details for IDs. Lookup state and keys are never part of rule storage. Only the user-selected coordinates and label enter the editor.
 
+Wi-Fi radio transitions use a separate demand-driven receiver. Stable switch states seed once without replay, independent of SSID access. Conditional area checks use a recent cached fix on demand. Import and export use Android document contracts. Export prepares content before opening the picker and retains only that document in the ViewModel during rotation. No password is saved in the instance state.
+
 Queue retention and coordinate freshness are independent. The receiver persists the triggering location fix time separately from event receipt time; legacy events without a fix time are untrusted. For each location-template action, after its delay, fixes less than 60 seconds old are reused. Stale, future, missing, or invalid fixes require a fresh lookup; if unavailable, location template values remain empty. A geofence target is never substituted for device coordinates.
 
 AutoRotateExecutor writes `Settings.System.ACCELEROMETER_ROTATION` to `1` (free rotation) or `0`

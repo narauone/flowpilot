@@ -65,4 +65,23 @@ class MapsLinksTest {
         assertEquals(MapsInput.Invalid, MapsLinks.expand(short) { "https://maps.app.goo.gl/" + count++ })
         assertEquals(6, count)
     }
+
+    @Test fun uniqueResultFromPreviewAndNoCameraGuess() {
+        val start = MapsLinks.uri("https://maps.app.goo.gl/short123")!!
+        val metadata = """<meta property="og:title" content="Bakery &amp; Cafe · High Street">
+            <meta content="https://maps.example/static?center=1,2&amp;markers=color:red%7C17.3950694%2C78.4389318" property="og:image">"""
+        assertEquals(MapsInput.Pin(Place(17.3950694, 78.4389318, "Bakery & Cafe", "High Street")),
+            MapsLinks.resolve(start) { MapsLinks.Response(preview = metadata) })
+        assertEquals(MapsInput.Invalid, MapsLinks.resolve(start) {
+            MapsLinks.Response(preview = metadata.substringBefore("&amp;markers") + "\" property=\"og:image\">")
+        })
+    }
+
+    @Test fun namedSearchAndDisplayPrecision() {
+        val point = MapsLinks.addressResult(17.3950694, 78.43893179999999, "88R5+WVG", "88R5+WVG, Road", "City Mall")
+        assertEquals("City Mall", point.label)
+        assertEquals("88R5+WVG, Road", point.address)
+        assertEquals("17.3950694, 78.4389318", point.displayCoordinates())
+        assertEquals(78.43893179999999, point.lon, 0.0)
+    }
 }

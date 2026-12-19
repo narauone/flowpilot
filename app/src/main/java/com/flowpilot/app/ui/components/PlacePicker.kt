@@ -33,8 +33,13 @@ internal val LocalSharedMap = compositionLocalOf<MutableState<String?>?> { null 
 internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
     val shared = LocalSharedMap.current
     var open by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("") }
     OutlinedButton(
-        onClick = { open = true },
+        onClick = {
+            text = shared?.value.orEmpty()
+            shared?.value = null
+            open = true
+        },
         enabled = enabled,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -44,7 +49,6 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
         Text(stringResource(if (shared?.value == null) R.string.place_find else R.string.place_shared))
     }
     if (!open) return
-    var text by remember { mutableStateOf("") }
     var near by remember { mutableStateOf<Place?>(null) }
     var locating by remember { mutableStateOf(false) }
     var noLocation by remember { mutableStateOf(false) }
@@ -79,7 +83,7 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
                     },
                 )
                 Text(stringResource(R.string.place_privacy), style = MaterialTheme.typography.bodySmall)
-                FilterChip(
+                if (MapsLinks.sharedLink(text) == null) FilterChip(
                     selected = near != null, enabled = !locating,
                     onClick = { if (near == null) locating = true else near = null },
                     label = { Text(stringResource(if (locating) R.string.geofence_getting_location else R.string.place_near)) },
@@ -104,6 +108,7 @@ private enum class Source { ANDROID, OSM, DETAILS }
 @Composable
 private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
     val context = LocalContext.current
+    val link = remember(text) { MapsLinks.sharedLink(text) }
     var input by remember { mutableStateOf(MapsLinks.parse(text)) }
     var source by remember { mutableStateOf(Source.ANDROID) }
     var results by remember { mutableStateOf(emptyList<Place>()) }
@@ -117,22 +122,28 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
         attempt++
     }
 
-    LaunchedEffect(input, attempt) {
+    LaunchedEffect(attempt) {
         message = 0
         results = emptyList()
         busy = true
         try {
+            if (link != null && input !is MapsInput.Pin && source != Source.DETAILS) {
+                delay(250)
+                val resolved = PlaceLookup.resolve(link)
+                if (resolved is MapsInput.Pin || resolved is MapsInput.Search) input = resolved
+                else if ((input as? MapsInput.Search)?.placeId == null) {
+                    message = R.string.place_link_unverified
+                    return@LaunchedEffect
+                }
+            }
             when (val target = input) {
                 is MapsInput.Pin -> results = listOf(target.place)
                 MapsInput.Invalid -> message = R.string.place_invalid
-                is MapsInput.Short -> if (attempt > 0) {
-                    val expanded = PlaceLookup.expand(target)
-                    if (expanded == MapsInput.Invalid) message = R.string.place_failed else input = expanded
-                }
+                is MapsInput.Short -> message = R.string.place_link_unverified
                 is MapsInput.Search -> {
                     when (source) {
                         Source.ANDROID -> {
-                            if (target.query.isBlank() || (attempt == 0 && (target.query.length < 3 || target.placeId != null))) return@LaunchedEffect
+                            if (link != null || target.query.isBlank() || (attempt == 0 && (target.query.length < 3 || target.placeId != null))) return@LaunchedEffect
                             delay(550)
                             results = PlaceLookup.suggestions(context, target.query, near)
                         }
@@ -140,7 +151,7 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
                         Source.DETAILS -> {
                             val apiKey = keyText.trim()
                             keyText = ""
-                            results = listOf(PlaceLookup.details(requireNotNull(target.placeId), apiKey))
+                            results = listOf(PlaceLookup.details(requireNotNull(target.placeId), apiKey).copy(label = target.query.substringBefore(",").take(120)))
                         }
                     }
                     if (results.isEmpty()) message = R.string.place_empty
@@ -163,18 +174,18 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Column(Modifier.fillMaxWidth().clickable { onPick(place) }.padding(12.dp)) {
                 Text(place.label.ifBlank { stringResource(R.string.place_use) }, style = MaterialTheme.typography.titleSmall)
-                Text(place.lat.toString() + ", " + place.lon, style = MaterialTheme.typography.bodySmall)
+                if (place.address.isNotBlank()) {
+                    Text(place.address, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(place.displayCoordinates(), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
     when (val target = input) {
-        is MapsInput.Short -> TextButton(enabled = !busy, onClick = { lookup(Source.ANDROID) }) {
-            Text(stringResource(R.string.place_resolve))
-        }
         is MapsInput.Search -> {
             if (source == Source.OSM) Text(stringResource(R.string.place_credit), style = MaterialTheme.typography.bodySmall)
             if (source == Source.DETAILS && results.isNotEmpty()) Text(stringResource(R.string.place_google))
-            if (target.placeId != null) {
+            if (target.placeId != null && results.isEmpty() && !busy) {
                 Text(stringResource(R.string.place_id_help), style = MaterialTheme.typography.bodySmall)
                 OutlinedTextField(
                     value = keyText, onValueChange = { keyText = it.take(160) }, singleLine = true,
@@ -187,7 +198,7 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
                     Text(stringResource(R.string.place_lookup_id))
                 }
             }
-            if (target.query.isNotBlank()) {
+            if (link == null && target.query.isNotBlank()) {
                 if (target.placeId != null || source == Source.OSM || message != 0 || target.query.length < 3) {
                     TextButton(enabled = !busy, onClick = { lookup(Source.ANDROID) }) {
                         Text(stringResource(R.string.place_android, target.query))

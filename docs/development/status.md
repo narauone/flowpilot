@@ -132,6 +132,7 @@ Last updated: 2026-12-16
   - Dynamic template variables: general `${...}` context (notification, SMS, call, app, Wi-Fi, Bluetooth, NFC, shake, light, geofence, screen, power), with location aliases preserved.
 - Location Geofencing triggers (`GEOFENCE_ENTER`, `GEOFENCE_EXIT`) (unit tests passed; device smoke test pending):
   - The editor supports Android geocoder suggestions, optional nearby ranking, explicit Photon searches and Google Maps imports. Verify provider coverage, Android sharing and live redirects on device.
+  - Empty creation, Wi-Fi radio events, condition filtering, automatic link resolution and Android document picker handling need physical-device checks.
   - Hardware-assisted geofencing via Google Play Services `GeofencingClient` with event-driven battery behavior and zero CPU wake-locks while idle.
   - Persistent DataStore event queue (`geofence_event_queue`, max 50 events) with `GeofenceBroadcastReceiver` and `AutomationService` reconciliation.
   - Prerequisites validation (`ACCESS_FINE_LOCATION`, `ACCESS_BACKGROUND_LOCATION` "Allow all the time", system location services enabled).

@@ -171,6 +171,7 @@ Bir kural en fazla beş bağımsız tetikleyiciyi VEYA mantığıyla birleştire
 - 💡 **Ekran & Durum:** Ekranın açılması / kapanması, kilit ekranının açılması.
 - ⏰ **Zaman & Takvim:** Günlük, hafta içi, hafta sonu veya özel seçili gün ve saatlerde zamanlanmış tetikleme ya da isteğe bağlı saat aralığıyla her N dakikada/saatte bir tekrar.
 - 📶 **Bağlantılar:** Wi-Fi ağına bağlanma / ayrılma (tüm ağlar veya belirli SSID), Bluetooth cihazına bağlanma / ayrılma.
+  - **Wi-Fi açıldı/kapatıldı** bir ağa bağlanılmasa bile çalışır. Yeni otomasyonlarda tetikleyici ve eylem seçin veya hazır bir senaryo kullanın. Koşullarda eşleşen tetikleyici durumları gizlenir. Alan koşulları yakın zamanda alınmış hassas konum gerektirir.
 - 🎧 **Kulaklık:** Kablolu, USB ve Bluetooth ses çıkışları için kulaklık bağlandı / çıkarıldı. İlk kulaklık çıkışı göründüğünde ve sonuncusu kaldırıldığında tetiklenir (ek cihazlar ve dahili hoparlör yok sayılır); izin gerekmez ve açılışta eski durum tekrar işlenmez.
 - 🔄 **Sensörler & Hareket:**
   - **Cihazı Çevirme:** Yüzüstü masaya konma veya tekrar çevrilme (Yakınlık + Yerçekimi Z-ekseni, 500ms kararlılık filtresi).
@@ -267,7 +268,7 @@ FlowPilot, yetkili işlemleri (Mobil Veri, Uçak Modu, GPS, Koyu Tema, Uygulama 
 FlowPilot kullanıcı gizliliğine tavizsiz bir bağlılıkla tasarlanmıştır:
 
 - 🚫 **Sıfır Telemetri:** Firebase Analytics, Sentry, uzaktan çökme raporlayıcıları veya takip SDK'ları yer almaz.
-- **Yer arama** yazarken Android konum hizmetine sorguyu ve isteğe bağlı olarak yakındaki arama alanını iletebilir. Photon seçilirse sorgu photon.komoot.io adresine gönderilir (© [OpenStreetMap katkıda bulunanlar](https://www.openstreetmap.org/copyright)). İşaretçiler yerel olarak çözümlenir. Kısa bağlantıları genişletmek için Google’a bağlanılır. Tam yer kimliği sorgusu için isteğe bağlı Google Places API (New) anahtarı gerekir, ücret alınabilir ve anahtar kaydedilmez.
+- **Yer arama** yazarken Android konum hizmetine sorguyu ve isteğe bağlı olarak yakındaki arama alanını iletebilir. Photon seçilirse sorgu photon.komoot.io adresine gönderilir (© [OpenStreetMap katkıda bulunanlar](https://www.openstreetmap.org/copyright)). İşaretçiler yerel olarak çözümlenir. İşaretçi içermeyen bağlantılar Google ile otomatik olarak kontrol edilir. Tam yer kimliği sorgusu için isteğe bağlı Google Places API (New) anahtarı gerekir, ücret alınabilir ve anahtar kaydedilmez.
 - 🔄 **İsteğe Bağlı Güncelleme Kontrolü:** Release sürümü herkese açık GitHub Releases API'sini varsayılan olarak otomatik biçimde günde en fazla bir kez kontrol eder; hesap veya cihaz kimliği göndermez. Otomatik kontrol Ayarlar'dan kapatılabilir, manuel kontrol kullanılabilir. Debug sürümü kontrol yapmaz.
 - 📵 **Bulut Eşitlemesi Yok:** FlowPilot kuralları, günlükleri veya sırları otomatik olarak bir bulut hesabıyla eşitlemez. Kullanıcının yapılandırdığı eylemler seçilen verileri dış alıcılara gönderebilir.
 - 🛡️ **Android Keystore Koruması:** Webhook şifreleri ve özel başlıklar AES-256-GCM ile Android Keystore içinde, cihaz desteklediğinde donanım destekli olarak korunur.

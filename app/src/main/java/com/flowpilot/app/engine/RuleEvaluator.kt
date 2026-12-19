@@ -44,6 +44,12 @@ data class LiveSystemState(
     val variables: Map<String, String>? = null,
     /** Package currently in the foreground (needs Usage Access); null when unknown. */
     val foregroundPackage: String? = null,
+    val locked: Boolean? = null,
+    val lux: Float? = null,
+    val orientation: FlipOrientation? = null,
+    val phoneState: Int? = null,
+    val playback: Boolean? = null,
+    val recentFix: Lazy<Pair<Double, Double>?>? = null,
 )
 
 /** A foreground-app transition event fed into the engine. */
@@ -136,6 +142,34 @@ object RuleEvaluator {
                 TriggerTargetMatcher.bluetoothTargetsMatch(condition.bluetoothDeviceAddress, it)
             }
         }
+        ConditionType.BLUETOOTH_DEVICE_DISCONNECTED -> state.connectedBluetoothAddresses?.let { connected ->
+            if (condition.bluetoothDeviceAddress.isBlank()) connected.isEmpty()
+            else connected.none { TriggerTargetMatcher.bluetoothTargetsMatch(condition.bluetoothDeviceAddress, it) }
+        } == true
+        ConditionType.HEADSET_DISCONNECTED -> state.isHeadsetConnected == false
+        ConditionType.DND_OFF -> state.isDndOn == false
+        ConditionType.WIFI_DISABLED -> state.isWifiEnabled == false
+        ConditionType.MOBILE_DATA_OFF -> state.isMobileDataOn == false
+        ConditionType.AIRPLANE_MODE_OFF -> state.isAirplaneModeOn == false
+        ConditionType.LOCATION_OFF -> state.isLocationOn == false
+        ConditionType.APP_NOT_IN_FOREGROUND -> condition.appPackage.isNotBlank() &&
+            !state.foregroundPackage.isNullOrBlank() && state.foregroundPackage != condition.appPackage
+        ConditionType.DEVICE_LOCKED -> state.locked == true
+        ConditionType.DEVICE_UNLOCKED -> state.locked == false
+        ConditionType.LIGHT_BELOW -> state.lux != null && state.lux < condition.lightLux
+        ConditionType.LIGHT_ABOVE -> state.lux != null && state.lux > condition.lightLux
+        ConditionType.FACE_UP -> state.orientation == FlipOrientation.FACE_UP
+        ConditionType.FACE_DOWN -> state.orientation == FlipOrientation.FACE_DOWN
+        ConditionType.CALL_RINGING -> state.phoneState == android.telephony.TelephonyManager.CALL_STATE_RINGING
+        ConditionType.CALL_ACTIVE -> state.phoneState == android.telephony.TelephonyManager.CALL_STATE_OFFHOOK
+        ConditionType.CALL_IDLE -> state.phoneState == android.telephony.TelephonyManager.CALL_STATE_IDLE
+        ConditionType.MEDIA_PLAYING -> state.playback == true
+        ConditionType.MEDIA_PAUSED -> state.playback == false
+        ConditionType.INSIDE_AREA, ConditionType.OUTSIDE_AREA -> state.recentFix?.value?.let { fix ->
+            val distance = FloatArray(1)
+            android.location.Location.distanceBetween(fix.first, fix.second, condition.areaLatitude, condition.areaLongitude, distance)
+            (distance[0] <= condition.areaRadius) == (condition.type == ConditionType.INSIDE_AREA)
+        } == true
         ConditionType.HEADSET_CONNECTED -> state.isHeadsetConnected == true
         ConditionType.DND_ON -> state.isDndOn == true
         ConditionType.RINGER_MODE -> state.ringerMode != null && state.ringerMode == condition.ringerMode
@@ -232,6 +266,16 @@ object RuleEvaluator {
             it.triggerEvent == state.triggerEvent &&
             !it.isCoolingDown(nowMs) &&
             matchesRuleConditions(it, liveState, nowMs)
+    }
+
+    fun evaluateWifiRadio(
+        rules: List<Automation>, enabled: Boolean, state: LiveSystemState,
+        nowMs: Long = System.currentTimeMillis(),
+    ): List<Automation> {
+        val trigger = if (enabled) TriggerEvent.WIFI_ENABLED else TriggerEvent.WIFI_DISABLED
+        return rules.matchingTriggerViews {
+            it.enabled && it.triggerEvent == trigger && !it.isCoolingDown(nowMs) && matchesRuleConditions(it, state, nowMs)
+        }
     }
 
     fun evaluateDnd(

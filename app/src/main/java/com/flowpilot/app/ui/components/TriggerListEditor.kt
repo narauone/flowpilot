@@ -61,6 +61,29 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
             }
         }
     }
+    if (items.isEmpty()) {
+        if (pickingType) TriggerPicker(null, { event ->
+            selected = 0
+            onChange(listOf(Automation(id = "", name = "", createdAt = 0, triggerEvent = event).legacyTriggerDefinition()))
+            pickingType = false
+        }) { pickingType = false }
+        val target = remember { BringIntoViewRequester() }
+        OutlinedButton(onClick = { pickingType = true }, modifier = Modifier.bringIntoViewRequester(target)) {
+            Icon(Icons.Default.Add, null)
+            Text(stringResource(R.string.trigger_add))
+        }
+        if (validationRequest > 0) {
+            val message = stringResource(R.string.trigger_required)
+            val view = LocalView.current
+            Text(message, color = MaterialTheme.colorScheme.error)
+            LaunchedEffect(validationRequest) {
+                withFrameNanos { }
+                target.bringIntoView()
+                view.announceForAccessibility(message)
+            }
+        }
+        return
+    }
     val index = selected.coerceIn(items.indices)
     LaunchedEffect(index, items[index].isValidTriggerDefinition(), pendingValidation) {
         val request = pendingValidation
@@ -73,7 +96,7 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
     fun update(updated: Automation) {
         onChange(items.mapIndexed { i, old -> if (i == index) updated.legacyTriggerDefinition() else old })
     }
-    if (pickingType) TriggerPicker(view.triggerEvent, { event ->
+    if (pickingType) TriggerPicker(if (adding) null else view.triggerEvent, { event ->
         val definition = base.copy(triggerEvent = event).legacyTriggerDefinition()
         if (adding) { onChange(items + definition); selected = items.size }
         else onChange(items.mapIndexed { i, old -> if (i == index) definition else old })
@@ -85,7 +108,6 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            // A single trigger needs no selector: its editor card below already shows the title.
             if (items.size > 1) items.forEachIndexed { i, definition ->
                 TriggerSummaryCard(
                     index = i,
@@ -105,9 +127,16 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
                 )
             }
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(enabled = items.size < TriggerDefinitions.MAX_TRIGGERS,
             onClick = { adding = true; pickingType = true }) {
             Icon(Icons.Default.Add, null); Text(stringResource(R.string.trigger_add))
+        }
+            if (items.size == 1) {
+                IconButton(onClick = { pendingRemoval = 0 }) {
+                    Icon(Icons.Default.Delete, stringResource(R.string.trigger_remove))
+                }
+            }
         }
         if (showValidation && !items[index].isValidTriggerDefinition()) {
             val message = when (items[index].event) {

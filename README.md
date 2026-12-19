@@ -171,6 +171,7 @@ A rule can combine up to five independently configured triggers with OR semantic
 - 💡 **Screen & State:** Screen turned on/off, device unlocked.
 - ⏰ **Schedule & Time:** Daily, weekdays, weekends, or specific days and exact times, or repeating every N minutes/hours with an optional time window.
 - 📶 **Connectivity:** Wi-Fi connected/disconnected (any or target SSID), Bluetooth device connected/disconnected.
+  - **Wi-Fi turned on/off** follows the switch even if no network connects. In a new automation, choose a trigger and action yourself or select a preset. The conditions picker hides matching trigger states. Area conditions need a recent accurate location fix.
 - 🎧 **Headset:** Headset connected/disconnected for wired, USB and Bluetooth audio outputs. Fires when the first headset output appears and when the last one is removed (extra devices and the built-in speaker are ignored); no permission needed and nothing is replayed at startup.
 - 🔄 **Sensors & Motion:**
   - **Device Flip:** Face-down on table or turned face-up (Proximity + Gravity Z-axis with 500ms debounce).
@@ -268,7 +269,7 @@ FlowPilot uses **Shizuku** to perform elevated actions (Mobile Data, Airplane Mo
 FlowPilot is engineered with an uncompromised commitment to user privacy:
 
 - 🚫 **Zero Telemetry:** No Firebase Analytics, no Sentry, no remote crash reporters, and zero tracking SDKs.
-- **Place search** uses the Android geocoder as you type and may send the query and an optional nearby search area to its provider. Explicit Photon searches send the query to photon.komoot.io (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)). Pins are parsed locally. Expanding short links contacts Google. Exact Place ID lookup requires an optional user key for Google Places API (New), can incur charges and never saves the key.
+- **Place search** uses the Android geocoder as you type and may send the query and an optional nearby search area to its provider. Explicit Photon searches send the query to photon.komoot.io (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)). Pins are parsed locally. Links without a pin are checked with Google automatically. A link must resolve to one marker to fill the coordinates. Exact Place ID lookup requires an optional user key for Google Places API (New), can incur charges and never saves the key.
 - 🔄 **Optional Update Checks:** Release builds automatically check the public GitHub Releases API by default, at most once a day, without sending an account or device identifier. Disable automatic checks in Settings; manual checks remain available. Debug builds do not check.
 - 📵 **No Cloud Synchronization:** FlowPilot does not automatically synchronize rules, logs, or secrets to a cloud account. User-configured actions can send selected data to external recipients.
 - 🛡️ **Android Keystore Protection:** Webhook secrets, tokens, and sensitive headers are encrypted with AES-256-GCM using Android Keystore keys, hardware-backed when supported by the device.

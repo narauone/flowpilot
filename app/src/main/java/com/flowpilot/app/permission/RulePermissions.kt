@@ -50,9 +50,12 @@ fun requiredPermissions(rule: Automation): Set<PermissionKind> = buildSet {
 
     (rule.conditionTree?.flattenConditions() ?: rule.conditions).forEach { condition ->
         when (condition.type) {
-            ConditionType.APP_IN_FOREGROUND -> add(PermissionKind.USAGE)
+            ConditionType.APP_IN_FOREGROUND, ConditionType.APP_NOT_IN_FOREGROUND -> add(PermissionKind.USAGE)
             ConditionType.WIFI_CONNECTED, ConditionType.WIFI_DISCONNECTED -> add(PermissionKind.WIFI_LOCATION)
-            ConditionType.BLUETOOTH_DEVICE_CONNECTED -> add(PermissionKind.BLUETOOTH)
+            ConditionType.INSIDE_AREA, ConditionType.OUTSIDE_AREA -> add(PermissionKind.BACKGROUND_LOCATION)
+            ConditionType.CALL_ACTIVE, ConditionType.CALL_IDLE, ConditionType.CALL_RINGING -> add(PermissionKind.PHONE_STATE)
+            ConditionType.MEDIA_PLAYING, ConditionType.MEDIA_PAUSED -> add(PermissionKind.NOTIFICATION_LISTENER)
+            ConditionType.BLUETOOTH_DEVICE_CONNECTED, ConditionType.BLUETOOTH_DEVICE_DISCONNECTED -> add(PermissionKind.BLUETOOTH)
             else -> Unit
         }
     }

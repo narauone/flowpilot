@@ -49,7 +49,7 @@ internal object PlaceLookup {
                 nearby.ifEmpty { find(null) }
             }
             val places = addresses.filter { it.hasLatitude() && it.hasLongitude() }.map {
-                Place(it.latitude, it.longitude, it.getAddressLine(0) ?: it.featureName ?: query)
+                MapsLinks.addressResult(it.latitude, it.longitude, it.featureName, it.getAddressLine(0), query)
             }
             rank(places, near)
         }
@@ -78,11 +78,30 @@ internal object PlaceLookup {
         }
     }
 
-    suspend fun expand(short: MapsInput.Short) = withContext(Dispatchers.IO) {
-        MapsLinks.expand(short) { uri ->
+    suspend fun resolve(link: String) = withContext(Dispatchers.IO) {
+        val start = MapsLinks.uri(link) ?: return@withContext MapsInput.Invalid
+        MapsLinks.resolve(start) { uri ->
             ensureActive()
-            request(uri.toString()) {
-                if (it.responseCode in setOf(301, 302, 303, 307, 308)) it.getHeaderField("Location") else null
+            request(uri.toASCIIString()) { connection ->
+                when (connection.responseCode) {
+                    301, 302, 303, 307, 308 -> MapsLinks.Response(location = connection.getHeaderField("Location"))
+                    200 -> {
+                        val head = connection.inputStream.bufferedReader().use { reader ->
+                            val data = StringBuilder()
+                            val buffer = CharArray(4096)
+                            while (data.length < 128 * 1024) {
+                                ensureActive()
+                                val length = reader.read(buffer)
+                                if (length < 0) break
+                                data.append(buffer, 0, length)
+                                if (data.indexOf("</head>", (data.length - length - 8).coerceAtLeast(0)) >= 0) break
+                            }
+                            data.toString()
+                        }
+                        MapsLinks.Response(preview = head)
+                    }
+                    else -> MapsLinks.Response()
+                }
             }
         }
     }
@@ -112,9 +131,9 @@ internal object PlaceLookup {
                 val item = features.getJSONObject(i)
                 val coords = item.getJSONObject("geometry").getJSONArray("coordinates")
                 val properties = item.getJSONObject("properties")
-                val label = listOf("name", "housenumber", "street", "district", "city", "state", "country")
+                val address = listOf("housenumber", "street", "district", "city", "state", "country")
                     .map { properties.optString(it) }.filter(String::isNotBlank).distinct().joinToString(", ")
-                add(Place(coords.getDouble(1), coords.getDouble(0), label.ifBlank { query }))
+                add(MapsLinks.addressResult(coords.getDouble(1), coords.getDouble(0), properties.optString("name"), address, query))
             }
         }
         rank(results, near)

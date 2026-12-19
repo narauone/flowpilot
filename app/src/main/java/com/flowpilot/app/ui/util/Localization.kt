@@ -18,6 +18,8 @@ val TriggerEvent.labelRes: Int
         TriggerEvent.SCREEN_ON -> R.string.trigger_screen_on
         TriggerEvent.SCREEN_OFF -> R.string.trigger_screen_off
         TriggerEvent.TIME_SCHEDULE -> R.string.trigger_time_schedule
+        TriggerEvent.WIFI_ENABLED -> R.string.trigger_wifi_enabled
+        TriggerEvent.WIFI_DISABLED -> R.string.trigger_wifi_disabled
         TriggerEvent.WIFI_CONNECTED -> R.string.trigger_wifi_connected
         TriggerEvent.WIFI_DISCONNECTED -> R.string.trigger_wifi_disconnected
         TriggerEvent.BLUETOOTH_CONNECTED -> R.string.trigger_bluetooth_connected
@@ -147,6 +149,27 @@ val ConditionType.labelRes: Int
         ConditionType.CHARGER_TYPE -> R.string.cond_charger_type
         ConditionType.VARIABLE_EQUALS -> R.string.cond_variable_equals
         ConditionType.APP_IN_FOREGROUND -> R.string.cond_app_foreground
+        ConditionType.WIFI_DISABLED -> R.string.state_wifi_disabled
+        ConditionType.BLUETOOTH_DEVICE_DISCONNECTED -> R.string.state_bluetooth_device_disconnected
+        ConditionType.HEADSET_DISCONNECTED -> R.string.state_headset_disconnected
+        ConditionType.DND_OFF -> R.string.state_dnd_off
+        ConditionType.AIRPLANE_MODE_OFF -> R.string.state_airplane_mode_off
+        ConditionType.LOCATION_OFF -> R.string.state_location_off
+        ConditionType.MOBILE_DATA_OFF -> R.string.state_mobile_data_off
+        ConditionType.APP_NOT_IN_FOREGROUND -> R.string.state_app_not_in_foreground
+        ConditionType.DEVICE_UNLOCKED -> R.string.state_device_unlocked
+        ConditionType.DEVICE_LOCKED -> R.string.state_device_locked
+        ConditionType.LIGHT_BELOW -> R.string.state_light_below
+        ConditionType.LIGHT_ABOVE -> R.string.state_light_above
+        ConditionType.FACE_UP -> R.string.state_face_up
+        ConditionType.FACE_DOWN -> R.string.state_face_down
+        ConditionType.CALL_RINGING -> R.string.state_call_ringing
+        ConditionType.CALL_ACTIVE -> R.string.state_call_active
+        ConditionType.CALL_IDLE -> R.string.state_call_idle
+        ConditionType.MEDIA_PLAYING -> R.string.state_media_playing
+        ConditionType.MEDIA_PAUSED -> R.string.state_media_paused
+        ConditionType.INSIDE_AREA -> R.string.state_inside_area
+        ConditionType.OUTSIDE_AREA -> R.string.state_outside_area
         ConditionType.BATTERY_TEMPERATURE_ABOVE -> R.string.cond_battery_temperature_above
     }
 
@@ -237,6 +260,8 @@ val TriggerEvent.descriptionRes: Int
         TriggerEvent.SCREEN_ON -> R.string.trigger_screen_on_desc
         TriggerEvent.SCREEN_OFF -> R.string.trigger_screen_off_desc
         TriggerEvent.TIME_SCHEDULE -> R.string.trigger_time_schedule_desc
+        TriggerEvent.WIFI_ENABLED -> R.string.trigger_wifi_enabled_desc
+        TriggerEvent.WIFI_DISABLED -> R.string.trigger_wifi_disabled_desc
         TriggerEvent.WIFI_CONNECTED -> R.string.trigger_wifi_connected_desc
         TriggerEvent.WIFI_DISCONNECTED -> R.string.trigger_wifi_disconnected_desc
         TriggerEvent.BLUETOOTH_CONNECTED -> R.string.trigger_bluetooth_connected_desc
@@ -363,6 +388,27 @@ val ConditionType.descriptionRes: Int
         ConditionType.CHARGER_TYPE -> R.string.cond_charger_type_desc
         ConditionType.VARIABLE_EQUALS -> R.string.cond_variable_equals_desc
         ConditionType.APP_IN_FOREGROUND -> R.string.cond_app_foreground_desc
+        ConditionType.WIFI_DISABLED -> R.string.state_wifi_disabled_desc
+        ConditionType.BLUETOOTH_DEVICE_DISCONNECTED -> R.string.state_bluetooth_device_disconnected_desc
+        ConditionType.HEADSET_DISCONNECTED -> R.string.state_headset_disconnected_desc
+        ConditionType.DND_OFF -> R.string.state_dnd_off_desc
+        ConditionType.AIRPLANE_MODE_OFF -> R.string.state_airplane_mode_off_desc
+        ConditionType.LOCATION_OFF -> R.string.state_location_off_desc
+        ConditionType.MOBILE_DATA_OFF -> R.string.state_mobile_data_off_desc
+        ConditionType.APP_NOT_IN_FOREGROUND -> R.string.state_app_not_in_foreground_desc
+        ConditionType.DEVICE_UNLOCKED -> R.string.state_device_unlocked_desc
+        ConditionType.DEVICE_LOCKED -> R.string.state_device_locked_desc
+        ConditionType.LIGHT_BELOW -> R.string.state_light_below_desc
+        ConditionType.LIGHT_ABOVE -> R.string.state_light_above_desc
+        ConditionType.FACE_UP -> R.string.state_face_up_desc
+        ConditionType.FACE_DOWN -> R.string.state_face_down_desc
+        ConditionType.CALL_RINGING -> R.string.state_call_ringing_desc
+        ConditionType.CALL_ACTIVE -> R.string.state_call_active_desc
+        ConditionType.CALL_IDLE -> R.string.state_call_idle_desc
+        ConditionType.MEDIA_PLAYING -> R.string.state_media_playing_desc
+        ConditionType.MEDIA_PAUSED -> R.string.state_media_paused_desc
+        ConditionType.INSIDE_AREA -> R.string.state_inside_area_desc
+        ConditionType.OUTSIDE_AREA -> R.string.state_outside_area_desc
         ConditionType.BATTERY_TEMPERATURE_ABOVE -> R.string.cond_battery_temperature_above_desc
     }
 

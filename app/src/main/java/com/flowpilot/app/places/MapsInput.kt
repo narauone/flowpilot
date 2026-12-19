@@ -5,7 +5,10 @@ import java.net.URI
 import java.net.URLDecoder
 import java.util.Locale
 
-internal data class Place(val lat: Double, val lon: Double, val label: String = "") {
+internal data class Place(val lat: Double, val lon: Double, val label: String = "", val address: String = "") {
+    fun displayCoordinates(): String = listOf(lat, lon).joinToString(", ") {
+        String.format(Locale.ROOT, "%.7f", it).trimEnd('0').trimEnd('.')
+    }
     fun valid() = isValidGeofenceConfig(lat, lon, 150)
 }
 
@@ -23,6 +26,15 @@ internal object MapsLinks {
     private val marker = Regex("""!3d($NUMBER)!4d($NUMBER)(?=[!/?&#]|$)""")
     private val webLink = Regex("""(?i)https?://[^\s<>"]+""")
     private val placeId = Regex("[A-Za-z0-9_-]{8,255}")
+    private val plusCode = Regex("""(?i)^[23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,}.*""")
+    fun addressResult(lat: Double, lon: Double, feature: String?, address: String?, query: String): Place {
+        val line = address.orEmpty().trim()
+        val title = feature.orEmpty().trim().takeIf {
+            it.any(Char::isLetter) && !plusCode.matches(it) && it != line && !it.contains("://")
+        } ?: query.trim()
+        return Place(lat, lon, title, line.takeUnless { it.equals(title, true) }.orEmpty())
+    }
+
     private val google = setOf("google.com", "google.co.in", "google.co.uk", "google.com.tr")
     private val shortHosts = setOf("maps.app.goo.gl", "goo.gl", "g.co")
 
@@ -98,16 +110,27 @@ internal object MapsLinks {
         }
     }
 
-    fun expand(short: MapsInput.Short, redirect: (URI) -> String?): MapsInput {
-        var current = short.uri
+    data class Response(val location: String? = null, val preview: String? = null)
+
+    fun expand(short: MapsInput.Short, redirect: (URI) -> String?): MapsInput =
+        resolve(short.uri) { Response(location = redirect(it)) }
+
+    fun resolve(start: URI, fetch: (URI) -> Response): MapsInput {
+        var current = uri(start.toString()) ?: return MapsInput.Invalid
+        var fallback: MapsInput = MapsInput.Invalid
         val seen = mutableSetOf<URI>()
         repeat(5) {
             if (!seen.add(current)) return MapsInput.Invalid
-            val target = redirect(current) ?: return MapsInput.Invalid
+            val parsed = parse(current.toString())
+            if (parsed is MapsInput.Pin) return parsed
+            if (parsed is MapsInput.Search && parsed.placeId != null) fallback = parsed
+            val response = fetch(current)
+            response.preview?.let { return MapPreview.parse(it) ?: fallback }
+            val target = response.location ?: return fallback
             val next = runCatching { current.resolve(target) }.getOrNull() ?: return MapsInput.Invalid
             current = uri(next.toString()) ?: return MapsInput.Invalid
             val result = parse(current.toString())
-            if (result is MapsInput.Pin || result is MapsInput.Search) return result
+            if (result is MapsInput.Pin) return result
         }
         return MapsInput.Invalid
     }

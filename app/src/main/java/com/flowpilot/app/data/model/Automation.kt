@@ -197,6 +197,27 @@ enum class ConditionType(val label: String) {
     BATTERY_TEMPERATURE_ABOVE("Battery temperature above"),
     VARIABLE_EQUALS("Variable equals"),
     APP_IN_FOREGROUND("App in foreground"),
+    WIFI_DISABLED("Wi-Fi is off"),
+    BLUETOOTH_DEVICE_DISCONNECTED("Bluetooth device disconnected"),
+    HEADSET_DISCONNECTED("Headset disconnected"),
+    DND_OFF("Do Not Disturb is off"),
+    AIRPLANE_MODE_OFF("Airplane mode is off"),
+    LOCATION_OFF("Location is off"),
+    MOBILE_DATA_OFF("Mobile data is off"),
+    APP_NOT_IN_FOREGROUND("App is in the background or closed"),
+    DEVICE_UNLOCKED("Device is unlocked"),
+    DEVICE_LOCKED("Device is locked"),
+    LIGHT_BELOW("Ambient light below"),
+    LIGHT_ABOVE("Ambient light above"),
+    FACE_UP("Device face up"),
+    FACE_DOWN("Device face down"),
+    CALL_RINGING("Phone is ringing"),
+    CALL_ACTIVE("Call in progress"),
+    CALL_IDLE("No active call"),
+    MEDIA_PLAYING("Media is playing"),
+    MEDIA_PAUSED("Media is paused"),
+    INSIDE_AREA("Inside a location area"),
+    OUTSIDE_AREA("Outside a location area"),
 }
 
 /** Ringer mode a [ConditionType.RINGER_MODE] condition compares against. */
@@ -231,6 +252,11 @@ data class RuleCondition(
     /** Package and cached label for [ConditionType.APP_IN_FOREGROUND]. */
     val appPackage: String = "",
     val appName: String = "",
+    val lightLux: Int = 100,
+    val areaLatitude: Double = 0.0,
+    val areaLongitude: Double = 0.0,
+    val areaRadius: Int = 150,
+    val areaName: String = "",
 )
 
 @Serializable
@@ -312,6 +338,8 @@ enum class TriggerEvent(val label: String, val category: TriggerCategory) {
     SCREEN_ON("Screen turned on", TriggerCategory.DISPLAY),
     SCREEN_OFF("Screen turned off", TriggerCategory.DISPLAY),
     TIME_SCHEDULE("At scheduled time", TriggerCategory.TIME),
+    WIFI_ENABLED("Wi-Fi turned on", TriggerCategory.NETWORK),
+    WIFI_DISABLED("Wi-Fi turned off", TriggerCategory.NETWORK),
     WIFI_CONNECTED("Connected to Wi-Fi", TriggerCategory.NETWORK),
     WIFI_DISCONNECTED("Disconnected from Wi-Fi", TriggerCategory.NETWORK),
     BLUETOOTH_CONNECTED("Bluetooth device connected", TriggerCategory.BLUETOOTH),

@@ -5,6 +5,9 @@
 
 package com.flowpilot.app.ui.components
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -56,7 +59,10 @@ fun triggerIcon(event: TriggerEvent): ImageVector = when (event) {
     TriggerEvent.BATTERY_BELOW, TriggerEvent.BATTERY_ABOVE -> Icons.Default.BatteryAlert
     TriggerEvent.SCREEN_ON, TriggerEvent.SCREEN_OFF -> Icons.Default.StayCurrentPortrait
     TriggerEvent.TIME_SCHEDULE -> Icons.Default.Schedule
-    TriggerEvent.WIFI_CONNECTED, TriggerEvent.WIFI_DISCONNECTED -> Icons.Default.Wifi
+    TriggerEvent.WIFI_ENABLED -> Icons.Default.WifiTethering
+    TriggerEvent.WIFI_DISABLED -> Icons.Default.WifiTetheringOff
+    TriggerEvent.WIFI_CONNECTED -> Icons.Default.Wifi
+    TriggerEvent.WIFI_DISCONNECTED -> Icons.Default.WifiOff
     TriggerEvent.BLUETOOTH_CONNECTED, TriggerEvent.BLUETOOTH_DISCONNECTED -> Icons.Default.Bluetooth
     TriggerEvent.NFC_TAG_SCANNED -> Icons.Default.Nfc
     TriggerEvent.NOTIFICATION_RECEIVED -> Icons.Default.NotificationsActive
@@ -94,6 +100,8 @@ fun triggerAccent(event: TriggerEvent): Color = when (event) {
     TriggerEvent.SCREEN_ON -> Color(0xFF4DD0E1)
     TriggerEvent.SCREEN_OFF -> Color(0xFF80CBC4)
     TriggerEvent.TIME_SCHEDULE -> Color(0xFFCE93D8)
+    TriggerEvent.WIFI_ENABLED -> Color(0xFF4DB6AC)
+    TriggerEvent.WIFI_DISABLED -> Color(0xFF90A4AE)
     TriggerEvent.WIFI_CONNECTED -> Color(0xFF4FC3F7)
     TriggerEvent.WIFI_DISCONNECTED -> Color(0xFF81D4FA)
     TriggerEvent.BLUETOOTH_CONNECTED -> Color(0xFF80CBC4)
@@ -292,6 +300,8 @@ fun TriggerCardItem(
                         TriggerEvent.BATTERY_BELOW, TriggerEvent.BATTERY_ABOVE -> stringResource(R.string.detail_threshold_battery, batteryLevel)
                         TriggerEvent.CHARGER_CONNECTED -> stringResource(R.string.trigger_charger_connected_desc)
                         TriggerEvent.CHARGER_DISCONNECTED -> stringResource(R.string.trigger_charger_disconnected_desc)
+                        TriggerEvent.WIFI_ENABLED -> stringResource(R.string.trigger_wifi_enabled_desc)
+                        TriggerEvent.WIFI_DISABLED -> stringResource(R.string.trigger_wifi_disabled_desc)
                         TriggerEvent.HEADSET_CONNECTED -> stringResource(R.string.trigger_headset_connected_desc)
                         TriggerEvent.HEADSET_DISCONNECTED -> stringResource(R.string.trigger_headset_disconnected_desc)
                         TriggerEvent.SCREEN_ON -> stringResource(R.string.trigger_screen_on_desc)
@@ -1054,10 +1064,17 @@ fun TriggerCardItem(
                         mutableStateOf(if (hasPoint) geofenceLongitude.toString() else "")
                     }
 
-                    val hasBackgroundPermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
-                        context.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    } else {
-                        true
+                    val lifecycle = LocalLifecycleOwner.current.lifecycle
+                    fun hasBackgroundAccess() = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q ||
+                        context.checkSelfPermission(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                    var hasBackgroundPermission by remember(context) { mutableStateOf(hasBackgroundAccess()) }
+                    DisposableEffect(lifecycle, context) {
+                        val observer = LifecycleEventObserver { _, state ->
+                            if (state == Lifecycle.Event.ON_RESUME) hasBackgroundPermission = hasBackgroundAccess()
+                        }
+                        lifecycle.addObserver(observer)
+                        onDispose { lifecycle.removeObserver(observer) }
                     }
 
                     Spacer(Modifier.height(12.dp))

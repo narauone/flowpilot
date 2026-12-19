@@ -141,7 +141,7 @@ fun <T> PickerCategoryGroup<T>.displayLabel(context: Context): String {
 
 /** Full-screen modal picker for triggers, grouped by category with search and icons. */
 @Composable
-fun TriggerPicker(selected: TriggerEvent, select: (TriggerEvent) -> Unit, onDismiss: () -> Unit) {
+fun TriggerPicker(selected: TriggerEvent?, select: (TriggerEvent) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val groups = remember {
         listOf(
@@ -402,6 +402,12 @@ fun TriggerPicker(selected: TriggerEvent, select: (TriggerEvent) -> Unit, onDism
                 icon = Icons.Default.Wifi,
                 iconTint = Color(0xFF4FC3F7),
                 items = listOf(
+                    PickerItem(TriggerEvent.WIFI_ENABLED, TriggerEvent.WIFI_ENABLED.label,
+                        context.getString(R.string.trigger_wifi_enabled_desc), Icons.Default.WifiTethering,
+                        Color(0xFF4DB6AC), listOf("wifi", "wi-fi", "on", "enable", "wireless", "radio")),
+                    PickerItem(TriggerEvent.WIFI_DISABLED, TriggerEvent.WIFI_DISABLED.label,
+                        context.getString(R.string.trigger_wifi_disabled_desc), Icons.Default.WifiTetheringOff,
+                        Color(0xFF90A4AE), listOf("wifi", "wi-fi", "off", "disable", "wireless", "radio")),
                     PickerItem(
                         value = TriggerEvent.WIFI_CONNECTED,
                         title = TriggerEvent.WIFI_CONNECTED.label,
@@ -1082,6 +1088,7 @@ fun ActionPicker(
 /** Full-screen modal picker for conditions, grouped by category with search and icons. */
 @Composable
 fun ConditionPicker(
+    excluded: Set<ConditionType> = emptySet(),
     onAdd: (RuleCondition) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -1174,6 +1181,24 @@ fun ConditionPicker(
                 icon = Icons.Default.ScreenRotation,
                 iconTint = Color(0xFF4DD0E1),
                 items = listOf(
+                    PickerItem(ConditionType.DEVICE_UNLOCKED, ConditionType.DEVICE_UNLOCKED.label,
+                        context.getString(ConditionType.DEVICE_UNLOCKED.descriptionRes), Icons.Default.LockOpen,
+                        Color(0xFF81C9DE), listOf("device unlocked")),
+                    PickerItem(ConditionType.DEVICE_LOCKED, ConditionType.DEVICE_LOCKED.label,
+                        context.getString(ConditionType.DEVICE_LOCKED.descriptionRes), Icons.Default.Lock,
+                        Color(0xFF81C9DE), listOf("device locked")),
+                    PickerItem(ConditionType.LIGHT_BELOW, ConditionType.LIGHT_BELOW.label,
+                        context.getString(ConditionType.LIGHT_BELOW.descriptionRes), Icons.Default.BrightnessLow,
+                        Color(0xFF81C9DE), listOf("light below")),
+                    PickerItem(ConditionType.LIGHT_ABOVE, ConditionType.LIGHT_ABOVE.label,
+                        context.getString(ConditionType.LIGHT_ABOVE.descriptionRes), Icons.Default.BrightnessHigh,
+                        Color(0xFF81C9DE), listOf("light above")),
+                    PickerItem(ConditionType.FACE_UP, ConditionType.FACE_UP.label,
+                        context.getString(ConditionType.FACE_UP.descriptionRes), Icons.Default.ScreenRotation,
+                        Color(0xFF81C9DE), listOf("face up")),
+                    PickerItem(ConditionType.FACE_DOWN, ConditionType.FACE_DOWN.label,
+                        context.getString(ConditionType.FACE_DOWN.descriptionRes), Icons.Default.FlipToBack,
+                        Color(0xFF81C9DE), listOf("face down")),
                     PickerItem(
                         value = ConditionType.SCREEN_ON,
                         title = ConditionType.SCREEN_ON.label,
@@ -1198,6 +1223,18 @@ fun ConditionPicker(
                 icon = Icons.Default.Wifi,
                 iconTint = Color(0xFF81D4FA),
                 items = listOf(
+                    PickerItem(ConditionType.WIFI_DISABLED, ConditionType.WIFI_DISABLED.label,
+                        context.getString(ConditionType.WIFI_DISABLED.descriptionRes), Icons.Default.WifiTetheringOff,
+                        Color(0xFF81C9DE), listOf("wifi disabled")),
+                    PickerItem(ConditionType.AIRPLANE_MODE_OFF, ConditionType.AIRPLANE_MODE_OFF.label,
+                        context.getString(ConditionType.AIRPLANE_MODE_OFF.descriptionRes), Icons.Default.AirplanemodeInactive,
+                        Color(0xFF81C9DE), listOf("airplane mode off")),
+                    PickerItem(ConditionType.LOCATION_OFF, ConditionType.LOCATION_OFF.label,
+                        context.getString(ConditionType.LOCATION_OFF.descriptionRes), Icons.Default.LocationOff,
+                        Color(0xFF81C9DE), listOf("location off")),
+                    PickerItem(ConditionType.MOBILE_DATA_OFF, ConditionType.MOBILE_DATA_OFF.label,
+                        context.getString(ConditionType.MOBILE_DATA_OFF.descriptionRes), Icons.Default.SignalCellularOff,
+                        Color(0xFF81C9DE), listOf("mobile data off")),
                     PickerItem(
                         value = ConditionType.WIFI_CONNECTED,
                         title = ConditionType.WIFI_CONNECTED.label,
@@ -1226,7 +1263,7 @@ fun ConditionPicker(
                         value = ConditionType.WIFI_ENABLED,
                         title = context.getString(ConditionType.WIFI_ENABLED.labelRes),
                         subtitle = context.getString(ConditionType.WIFI_ENABLED.descriptionRes),
-                        icon = Icons.Default.Wifi,
+                        icon = Icons.Default.WifiTethering,
                         iconTint = Color(0xFF4FC3F7),
                         keywords = listOf("wifi", "wi-fi", "radio", "enabled", "on"),
                     ),
@@ -1254,6 +1291,9 @@ fun ConditionPicker(
                 icon = Icons.Default.Apps,
                 iconTint = Color(0xFF8AB4F8),
                 items = listOf(
+                    PickerItem(ConditionType.APP_NOT_IN_FOREGROUND, ConditionType.APP_NOT_IN_FOREGROUND.label,
+                        context.getString(ConditionType.APP_NOT_IN_FOREGROUND.descriptionRes), Icons.Default.AppBlocking,
+                        Color(0xFF81C9DE), listOf("app not in foreground")),
                     PickerItem(
                         value = ConditionType.APP_IN_FOREGROUND,
                         title = context.getString(ConditionType.APP_IN_FOREGROUND.labelRes),
@@ -1270,6 +1310,9 @@ fun ConditionPicker(
                 icon = Icons.Default.Bluetooth,
                 iconTint = Color(0xFF4DB6AC),
                 items = listOf(
+                    PickerItem(ConditionType.BLUETOOTH_DEVICE_DISCONNECTED, ConditionType.BLUETOOTH_DEVICE_DISCONNECTED.label,
+                        context.getString(ConditionType.BLUETOOTH_DEVICE_DISCONNECTED.descriptionRes), Icons.Default.BluetoothDisabled,
+                        Color(0xFF81C9DE), listOf("bluetooth device disconnected")),
                     PickerItem(
                         value = ConditionType.BLUETOOTH_DEVICE_CONNECTED,
                         title = context.getString(ConditionType.BLUETOOTH_DEVICE_CONNECTED.labelRes),
@@ -1286,6 +1329,9 @@ fun ConditionPicker(
                 icon = Icons.Default.NotificationsActive,
                 iconTint = Color(0xFFFFB74D),
                 items = listOf(
+                    PickerItem(ConditionType.DND_OFF, ConditionType.DND_OFF.label,
+                        context.getString(ConditionType.DND_OFF.descriptionRes), Icons.Default.DoNotDisturbOff,
+                        Color(0xFF81C9DE), listOf("dnd off")),
                     PickerItem(
                         value = ConditionType.RINGER_MODE,
                         title = context.getString(ConditionType.RINGER_MODE.labelRes),
@@ -1310,6 +1356,9 @@ fun ConditionPicker(
                 icon = Icons.Default.Headphones,
                 iconTint = Color(0xFFBA68C8),
                 items = listOf(
+                    PickerItem(ConditionType.HEADSET_DISCONNECTED, ConditionType.HEADSET_DISCONNECTED.label,
+                        context.getString(ConditionType.HEADSET_DISCONNECTED.descriptionRes), Icons.Default.HeadsetOff,
+                        Color(0xFF81C9DE), listOf("headset disconnected")),
                     PickerItem(
                         value = ConditionType.HEADSET_CONNECTED,
                         title = context.getString(ConditionType.HEADSET_CONNECTED.labelRes),
@@ -1318,6 +1367,45 @@ fun ConditionPicker(
                         iconTint = Color(0xFFBA68C8),
                         keywords = listOf("headset", "headphones", "earphones", "usb", "wired", "audio", "kulaklık"),
                     ),
+                ),
+            ),
+            PickerCategoryGroup(
+                id = TriggerCategory.PHONE.name, label = TriggerCategory.PHONE.label,
+                icon = Icons.Default.Phone, iconTint = Color(0xFF81C9DE),
+                items = listOf(
+                    PickerItem(ConditionType.CALL_RINGING, ConditionType.CALL_RINGING.label,
+                        context.getString(ConditionType.CALL_RINGING.descriptionRes), Icons.Default.PhoneInTalk,
+                        Color(0xFF81C9DE), listOf("call ringing")),
+                    PickerItem(ConditionType.CALL_ACTIVE, ConditionType.CALL_ACTIVE.label,
+                        context.getString(ConditionType.CALL_ACTIVE.descriptionRes), Icons.Default.Call,
+                        Color(0xFF81C9DE), listOf("call active")),
+                    PickerItem(ConditionType.CALL_IDLE, ConditionType.CALL_IDLE.label,
+                        context.getString(ConditionType.CALL_IDLE.descriptionRes), Icons.Default.CallEnd,
+                        Color(0xFF81C9DE), listOf("call idle")),
+                ),
+            ),
+            PickerCategoryGroup(
+                id = TriggerCategory.MEDIA.name, label = TriggerCategory.MEDIA.label,
+                icon = Icons.Default.PlayCircle, iconTint = Color(0xFF81C9DE),
+                items = listOf(
+                    PickerItem(ConditionType.MEDIA_PLAYING, ConditionType.MEDIA_PLAYING.label,
+                        context.getString(ConditionType.MEDIA_PLAYING.descriptionRes), Icons.Default.PlayCircle,
+                        Color(0xFF81C9DE), listOf("media playing")),
+                    PickerItem(ConditionType.MEDIA_PAUSED, ConditionType.MEDIA_PAUSED.label,
+                        context.getString(ConditionType.MEDIA_PAUSED.descriptionRes), Icons.Default.PauseCircle,
+                        Color(0xFF81C9DE), listOf("media paused")),
+                ),
+            ),
+            PickerCategoryGroup(
+                id = TriggerCategory.LOCATION.name, label = TriggerCategory.LOCATION.label,
+                icon = Icons.Default.Place, iconTint = Color(0xFF81C9DE),
+                items = listOf(
+                    PickerItem(ConditionType.INSIDE_AREA, ConditionType.INSIDE_AREA.label,
+                        context.getString(ConditionType.INSIDE_AREA.descriptionRes), Icons.Default.LocationOn,
+                        Color(0xFF81C9DE), listOf("inside area")),
+                    PickerItem(ConditionType.OUTSIDE_AREA, ConditionType.OUTSIDE_AREA.label,
+                        context.getString(ConditionType.OUTSIDE_AREA.descriptionRes), Icons.Default.LocationOff,
+                        Color(0xFF81C9DE), listOf("outside area")),
                 ),
             ),
             PickerCategoryGroup(
@@ -1342,7 +1430,10 @@ fun ConditionPicker(
     ModernChoiceDialog(
         title = stringResource(R.string.choose_condition),
         searchPlaceholder = stringResource(R.string.search_conditions_hint),
-        groups = groups,
+        groups = groups.mapNotNull { group ->
+            val available = group.items.filterNot { it.value in excluded }
+            if (available.isEmpty()) null else group.copy(items = available)
+        },
         isSelected = { false },
         onSelect = { type ->
             onAdd(RuleCondition(type = type))
