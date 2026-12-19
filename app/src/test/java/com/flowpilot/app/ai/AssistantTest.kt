@@ -9,7 +9,7 @@ import org.junit.Test
 class AssistantTest {
     private val request = """{"operation":"CREATE","rule":{"name":"Evening","triggers":[{"type":"TIME_SCHEDULE","scheduledMinute":1320}],"actions":["SET_MEDIA_VOLUME"],"mediaVolumePercent":30}}"""
     private fun create(text: String = request) = Planner.parse(text, null, null, null)
-    private fun reject(block: () -> Unit) { assertTrue(runCatching { block() }.isFailure) }
+    private inline fun reject(block: () -> Unit) { assertTrue(runCatching { block() }.isFailure) }
 
     @Test fun generateAndModifyOneValue() {
         val first = create()
@@ -87,6 +87,8 @@ class AssistantTest {
         val key = "synthetic-test-token"
         val p = Profile(Vendor.GROQ, "https://other.invalid", key, "test")
         assertEquals(Vendor.GROQ.base,p.base)
+        assertEquals("Please review",ChatPolicy.progressive("FLOWPILOT\nPlease review synthetic-test-",listOf(p)))
+        reject { ChatPolicy.progressive("FLOWPILOT\nPlease review $key ",listOf(p)) }
         reject { ChatPolicy.check("my key is $key",listOf(p)) }
         reject { ChatPolicy.check("sk-" + "x".repeat(40),emptyList()) }
         listOf("http://example.org","https://me:pwd@example.org","https://example.org?key=x",

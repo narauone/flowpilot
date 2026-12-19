@@ -50,6 +50,12 @@ internal object ChatPolicy {
     fun check(text: String, profiles: List<Profile>) {
         if (keyPattern.containsMatchIn(text) || profiles.any { it.key.isNotEmpty() && text.contains(it.key) }) throw SecretInput()
     }
+    // Keys cannot contain whitespace. Hold the unfinished token across chunk boundaries.
+    fun progressive(raw: String, profiles: List<Profile>): String {
+        check(raw, profiles)
+        val boundary = raw.indexOfLast { it.isWhitespace() }
+        return if (boundary < 0) "" else visible(raw.substring(0, boundary))
+    }
     fun visible(raw: String): String {
         val response = raw.trimStart()
         if (!response.startsWith("FLOWPILOT\n")) return ""
@@ -232,7 +238,6 @@ internal class Assistant(
                     val connection = AiTransport()
                     transport = connection
                     val buffer = StringBuilder()
-                    val guard = data.profiles.maxOfOrNull { it.key.length } ?: 0
                     var tick = 0L
                     val job = currentCoroutineContext()
                     return withTimeout(120000) {
@@ -243,8 +248,7 @@ internal class Assistant(
                             if (now - tick > 70_000_000L) {
                                 tick = now
                                 val chunk = buffer.toString()
-                                ChatPolicy.check(chunk, data.profiles)
-                                val visible = ChatPolicy.visible(chunk.dropLast(guard.coerceAtLeast(24)))
+                                val visible = ChatPolicy.progressive(chunk, data.profiles)
                                 if (job.isActive) partial = visible
                             }
                         }

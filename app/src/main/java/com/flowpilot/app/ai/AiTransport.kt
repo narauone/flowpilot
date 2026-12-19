@@ -27,7 +27,8 @@ internal enum class Vendor(val title: String, val base: String) {
         val uri = URI(raw)
         require(raw.length in 9..512 && !uri.host.isNullOrBlank() && uri.rawUserInfo == null &&
             uri.rawQuery == null && uri.rawFragment == null && uri.port in -1..65535 && uri.port != 0 &&
-            uri.normalize() == uri && '%' !in raw && '\\' !in raw)
+            uri.normalize() == uri && uri.rawPath.split('/').none { it == "." || it == ".." } &&
+            '%' !in raw && '\\' !in raw)
         require(uri.scheme == "https" || (this == OLLAMA && uri.scheme == "http" &&
             uri.host in setOf("127.0.0.1", "localhost")))
         return raw
