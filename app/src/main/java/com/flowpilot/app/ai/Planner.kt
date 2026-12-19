@@ -238,6 +238,14 @@ internal object Planner {
             if (!seen.add(item.id)) continue
             for (action in item.effectiveActions) {
                 val events = when (action.name) {
+                    "DND_ON" -> listOf("DND_ENABLED")
+                    "DND_OFF" -> listOf("DND_DISABLED")
+                    "SOUND_PROFILE_NORMAL", "SOUND_PROFILE_VIBRATE", "SOUND_PROFILE_SILENT" ->
+                        listOf(action.name.replace("SOUND_PROFILE_", "RINGER_"))
+                    "CALL_NUMBER" -> listOf("CALL_OUTGOING", "CALL_ENDED")
+                    "MEDIA_NEXT", "MEDIA_PREVIOUS" -> listOf("MEDIA_TRACK_CHANGED")
+                    "MUSIC_SEARCH", "MUSIC_PLAY_LINK" -> listOf("MEDIA_PLAYING", "MEDIA_TRACK_CHANGED")
+                    "BLUETOOTH_OFF" -> listOf("BLUETOOTH_OFF", "BLUETOOTH_DISCONNECTED")
                     "WIFI_ON" -> listOf("WIFI_ENABLED")
                     "WIFI_OFF" -> listOf("WIFI_DISABLED", "WIFI_DISCONNECTED")
                     "TORCH_TOGGLE" -> listOf("TORCH_ON", "TORCH_OFF")
@@ -253,6 +261,8 @@ internal object Planner {
                 for (event in events) for (next in byEvent[event].orEmpty()) {
                     if (event == "APP_OPENED" && next.normalizedTriggers().filterIsInstance<TriggerDefinition.AppOpened>()
                             .none { it.appPackage == item.launchPackage }) continue
+                    if (event == "APP_CLOSED" && next.normalizedTriggers().filterIsInstance<TriggerDefinition.AppClosed>()
+                            .none { it.appPackage == item.forceStopPackage }) continue
                     if (next.id == candidate.id) return true
                     if (next.id !in seen) queue.add(next)
                 }

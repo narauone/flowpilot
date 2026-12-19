@@ -207,7 +207,7 @@ internal fun AssistantScreen(vm: AppViewModel, bottomBar: @Composable () -> Unit
                     Text(stringResource(R.string.ai_intro), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.ai_intro_hint), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (a.current == null) Button({ providers = true }, enabled = idle) { Text(stringResource(R.string.ai_add_provider)) }
-                    listOf(R.string.ai_example, R.string.ai_example2, R.string.ai_example3).forEach { id ->
+                    if (selected == null && a.point == null) listOf(R.string.ai_example, R.string.ai_example2, R.string.ai_example3).forEach { id ->
                         val label = stringResource(id)
                         SuggestionChip(onClick = { a.query = label }, label = { Text(label, Modifier.padding(vertical = 5.dp)) })
                     }
@@ -233,7 +233,25 @@ internal fun AssistantScreen(vm: AppViewModel, bottomBar: @Composable () -> Unit
                 if (a.storageError) Text(stringResource(R.string.ai_storage), color = MaterialTheme.colorScheme.error)
                 if (a.error != 0) Text(stringResource(a.error), color = MaterialTheme.colorScheme.error)
                 if (draft != null) ReviewCard(a, draft, rules.map { it.rule }, idle)
-                if (idle && lines.any { it.user }) {
+                if (idle && a.query.isBlank()) {
+                    val suggestions = when {
+                        draft?.editable == true -> listOf(R.string.ai_hint_cooldown, R.string.ai_hint_review)
+                        draft != null -> emptyList()
+                        selected != null -> listOf(R.string.ai_hint_debug, R.string.ai_hint_review, R.string.ai_hint_copy)
+                        a.point != null -> listOf(R.string.ai_hint_arrive, R.string.ai_hint_leave)
+                        else -> emptyList()
+                    }
+                    if (suggestions.isNotEmpty()) {
+                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            suggestions.forEach { id ->
+                                val hint = stringResource(id)
+                                SuggestionChip(onClick = { a.query = hint }, label = { Text(hint) })
+                            }
+                        }
+                    }
+                }
+                if (idle && lines.lastOrNull()?.model?.isNotBlank() == true) {
                     TextButton({ a.prepare(rules, history, true) }, enabled = a.current != null) {
                         Icon(Icons.Default.Refresh, null)
                         Text(stringResource(R.string.ai_retry))

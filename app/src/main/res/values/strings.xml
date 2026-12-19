@@ -1622,4 +1622,10 @@
     <string name="ai_confirm">Confirm</string>
     <string name="ai_permanent">Deleting this automation cannot be undone.</string>
     <string name="ai_confirm_message">Apply the previewed change? Enabled rules may run automatically when the engine is active.</string>
+    <string name="ai_hint_cooldown">Set a 10-minute cooldown</string>
+    <string name="ai_hint_review">Explain the required permissions</string>
+    <string name="ai_hint_debug">Why didn’t this rule run?</string>
+    <string name="ai_hint_copy">Duplicate this rule</string>
+    <string name="ai_hint_arrive">Notify me when I arrive here</string>
+    <string name="ai_hint_leave">Notify me when I leave here</string>
 </resources>

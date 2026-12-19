@@ -1622,4 +1622,10 @@
     <string name="ai_confirm">Onayla</string>
     <string name="ai_permanent">Silinen otomasyon geri alınamaz.</string>
     <string name="ai_confirm_message">Önizlenen değişiklik uygulansın mı? Etkin kurallar motor çalışırken otomatik olarak yürütülebilir.</string>
+    <string name="ai_hint_cooldown">Bekleme süresini 10 dakika yap</string>
+    <string name="ai_hint_review">Gerekli izinleri açıkla</string>
+    <string name="ai_hint_debug">Bu kural neden çalışmadı?</string>
+    <string name="ai_hint_copy">Bu kuralı çoğalt</string>
+    <string name="ai_hint_arrive">Buraya vardığımda bildir</string>
+    <string name="ai_hint_leave">Buradan ayrıldığımda bildir</string>
 </resources>

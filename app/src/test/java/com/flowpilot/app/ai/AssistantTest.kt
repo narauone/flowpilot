@@ -74,6 +74,11 @@ class AssistantTest {
         assertTrue(Planner.cycle(a,listOf(b)))
         assertFalse(Planner.cycle(a,listOf(b.copy(enabled=false))))
         assertTrue(Planner.cycle(a.copy(action=ActionType.WIFI_ON),emptyList()))
+        assertTrue(Planner.cycle(rule("c", TriggerEvent.DND_DISABLED, ActionType.DND_OFF), emptyList()))
+        assertTrue(Planner.cycle(rule("d", TriggerEvent.RINGER_NORMAL, ActionType.SOUND_PROFILE_NORMAL), emptyList()))
+        assertTrue(Planner.cycle(rule("e", TriggerEvent.MEDIA_TRACK_CHANGED, ActionType.MEDIA_NEXT), emptyList()))
+        assertTrue(Planner.cycle(rule("f", TriggerEvent.CALL_ENDED, ActionType.CALL_NUMBER), emptyList()))
+        assertFalse(Planner.cycle(rule("g", TriggerEvent.DND_ENABLED, ActionType.DND_OFF), emptyList()))
     }
 
     @Test fun catalogReflectsRealEnums() {
