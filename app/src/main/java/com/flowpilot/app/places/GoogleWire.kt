@@ -2,6 +2,9 @@ package com.flowpilot.app.places
 
 import java.net.URI
 import java.net.URLDecoder
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.json.*
 
 internal data class Prediction(val id: String, val name: String, val address: String)
@@ -45,11 +48,25 @@ internal object GoogleWire {
     private fun JsonObject.part(key: String) = this[key] as? JsonObject ?: JsonObject(emptyMap())
     private fun JsonObject.items(key: String) = (this[key] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()
 
-    fun resolvedId(data: JsonObject): String? {
-        if ("0" in data.part("failedRequests") || "0" in data.part("failed_requests")) return null
-        val place = data.items("entities").singleOrNull()?.text("place") ?: return null
-        if (!place.startsWith("places/")) return null
-        return place.removePrefix("places/").takeIf(MapsLinks.placeId::matches)
+    // Some Maps links contain only two hexadecimal feature words. Their encoding is
+    // undocumented. Treat it as a candidate, and verify the returned Maps URL separately.
+    fun candidateId(featureId: String): String? {
+        val parts = featureId.split(':')
+        if (parts.size != 2 || parts.any { !it.startsWith("0x") }) return null
+        val cell = parts[0].drop(2).toULongOrNull(16) ?: return null
+        val entity = parts[1].drop(2).toULongOrNull(16) ?: return null
+        val bytes = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN)
+            .put(byteArrayOf(10, 18, 9)).putLong(cell.toLong()).put(17.toByte()).putLong(entity.toLong())
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes.array())
+    }
+
+    fun matchesFeature(data: JsonObject, expected: String): Boolean {
+        val uri = MapsLinks.uri(data.text("googleMapsUri")) ?: return false
+        val id = featureId(uri)
+        if (id != null) return id == expected
+        val expectedCid = expected.substringAfter(':').removePrefix("0x").toULongOrNull(16) ?: return false
+        val cid = uri.rawQuery.orEmpty().split('&').singleOrNull { it.startsWith("cid=") }
+        return cid?.removePrefix("cid=")?.toULongOrNull() == expectedCid
     }
 
     fun predictions(data: JsonObject) = data.items("suggestions").mapNotNull {
@@ -73,15 +90,7 @@ internal object GoogleWire {
     fun singleMatch(data: JsonObject, query: String, featureId: String?): Place? {
         val places = data.items("places")
         if (featureId != null) {
-            val expected = featureId.substringAfter(':').removePrefix("0x").toULongOrNull(16) ?: return null
-            val exact = places.filter {
-                val mapUrl = it.text("googleMapsUri")
-                val cid = Regex("""[?&]cid=(\d+)(?:&|$)""").find(mapUrl)?.groupValues?.get(1)?.toULongOrNull()
-                val id = MapsLinks.uri(mapUrl)?.let { GoogleWire.featureId(it) }
-                cid == expected || id == featureId
-            }
-            if (exact.size == 1) return details(exact.single())
-            return null
+            return places.singleOrNull { matchesFeature(it, featureId) }?.let(::details)
         }
         val candidates = places.mapNotNull(::details)
         val name = query.substringBefore(',').trim()

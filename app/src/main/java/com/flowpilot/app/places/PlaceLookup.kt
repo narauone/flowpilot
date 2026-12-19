@@ -72,7 +72,7 @@ internal object PlaceLookup {
             connection.useCaches = false
             connection.connectTimeout = 3500
             connection.readTimeout = 4500
-            connection.setRequestProperty("User-Agent", "FlowPilot Android (github.com/emi-ran/flowpilot)")
+            connection.setRequestProperty("User-Agent", "FlowPilot/2.4 (+https://github.com/emi-ran/flowpilot)")
             read(connection)
         } finally {
             connection.disconnect()
@@ -119,18 +119,24 @@ internal object PlaceLookup {
         val start = MapsLinks.uri(link) ?: return null
         val parsed = MapsLinks.parse(link)
         if (parsed is MapsInput.Pin) return LinkResult(parsed.place)
-        // Resolve the original short URL directly if the optional Maps Experience service is enabled.
-        if (client != null) {
-            val id = (parsed as? MapsInput.Search)?.placeId ?: attempt { client.resolve(link) }
-            if (id != null) attempt { client.details(id) }?.let { return LinkResult(it, google = true) }
-        }
+        var fromPlaces = false
+        val attempted = mutableSetOf<String>()
         var feature: String? = null
         var label = ""
         val result = withContext(Dispatchers.IO) {
             MapsLinks.resolve(start) fetch@{ uri ->
                 ensureActive()
                 val id = GoogleWire.featureId(uri)
-                val name = (MapsLinks.parse(uri.toString()) as? MapsInput.Search)?.query
+                val search = MapsLinks.parse(uri.toString()) as? MapsInput.Search
+                val name = search?.query
+                val candidate = search?.placeId ?: id?.let(GoogleWire::candidateId)
+                if (client != null && candidate != null && attempted.add(candidate)) {
+                    val details = attempt { client.details(candidate, feature = id) }
+                    if (details != null) {
+                        fromPlaces = true
+                        return@fetch MapsLinks.Response(verified = details)
+                    }
+                }
                 if (!name.isNullOrBlank()) label = name
                 if (id != null && feature != id) {
                     feature = id
@@ -138,7 +144,15 @@ internal object PlaceLookup {
                     if (exact != null) return@fetch MapsLinks.Response(verified = exact)
                 }
                 ensureActive()
-                val page = get(uri.toASCIIString(), 512 * 1024)
+                val url = uri.toASCIIString()
+                var page = get(url, 512 * 1024)
+                if (uri.host == "maps.app.goo.gl" && uri.rawQuery != null && page.location == null &&
+                    page.preview?.let { MapPreview.parse(it) } !is MapsInput.Pin) {
+                    // A mobile share parameter can lead to an app handoff page instead of the place.
+                    ensureActive()
+                    val plain = attempt { get(url.substringBefore('?'), 512 * 1024) }
+                    if (plain?.location != null || plain?.preview != null) page = requireNotNull(plain)
+                }
                 val html = page.preview
                 if (id != null && html != null) {
                     val preload = GoogleWire.preloadUrl(html, id)
@@ -151,9 +165,9 @@ internal object PlaceLookup {
                 page
             }
         }
-        if (result is MapsInput.Pin) return LinkResult(result.place)
+        if (result is MapsInput.Pin) return LinkResult(result.place, google = fromPlaces)
         val search = result as? MapsInput.Search
-        if (client != null && search?.placeId != null && search.placeId != (parsed as? MapsInput.Search)?.placeId) {
+        if (client != null && search?.placeId != null && search.placeId !in attempted) {
             attempt { client.details(search.placeId) }?.let { return LinkResult(it, google = true) }
         }
         val query = search?.query?.ifBlank { label } ?: label

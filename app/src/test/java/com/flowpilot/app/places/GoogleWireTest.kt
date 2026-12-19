@@ -42,11 +42,17 @@ class GoogleWireTest {
         assertNull(GoogleWire.preloadUrl("""<link href="$path">""", "0xaa:0x22"))
     }
 
-    @Test fun officialResolverAndPlacesDetails() {
-        val good = json("""{"entities":[{"place":"places/ChIJabcde"}]}""")
-        assertEquals("ChIJabcde", GoogleWire.resolvedId(good))
-        assertNull(GoogleWire.resolvedId(json("""{"failedRequests":{"0":{"code":3}},"entities":[{}]}""")))
-        assertNull(GoogleWire.resolvedId(json("""{"entities":[{"place":"places/other.test/invalid"}]}""")))
+    @Test fun candidateMustBeVerifiedWithAnIndependentMapsUrl() {
+        val ftid = "0x808fb73b6141f7b3:0x109239be3293d9ca"
+        assertEquals("ChIJs_dBYTu3j4ARytmTMr45khA", GoogleWire.candidateId(ftid))
+        assertNull(GoogleWire.candidateId("invalid"))
+        assertTrue(GoogleWire.matchesFeature(json("""{"googleMapsUri":"https://maps.google.com/?cid=291"}"""), id))
+        assertFalse(GoogleWire.matchesFeature(json("""{"googleMapsUri":"https://maps.google.com/?cid=292"}"""), id))
+        assertFalse(GoogleWire.matchesFeature(json("""{"googleMapsUri":"https://wrong.test/?cid=291"}"""), id))
+        assertFalse(GoogleWire.matchesFeature(json("""{}"""), id))
+    }
+
+    @Test fun placesDetailsAndTextSearch() {
         val point = json("""{"displayName":{"text":"The Hall"},"formattedAddress":"Central","location":{"latitude":12.345,"longitude":67.89}}""")
         assertEquals(Place(12.345,67.89,"The Hall","Central"), GoogleWire.details(point))
         assertNull(GoogleWire.details(json("""{"location":{"latitude":33.2}}""")))

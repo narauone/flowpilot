@@ -1562,7 +1562,7 @@
     <string name="places_title">Google Places</string>
     <string name="places_setup_hint">Canlı yer aramasını ayarla</string>
     <string name="places_saved">Anahtar kaydedildi · Canlı öneriler açık</string>
-    <string name="places_setup">Canlı öneriler ve yer bilgileri için Places API (New) hizmetini açın. Harita bağlantılarını doğrudan çözmek için aynı anahtarda Maps Experience agent tools hizmetini de açın.</string>
+    <string name="places_setup">Canlı öneriler ve yer bilgileri için Places API (New) hizmetini açın. Bu hizmet, adlandırılmış Haritalar bağlantılarını tanımaya da yardımcı olur.</string>
     <string name="places_replace">Yeni API anahtarı</string>
     <string name="places_invalid_key">Google API anahtarının tamamını yapıştırın.</string>
     <string name="places_store_error">Anahtar güncellenemedi. Telefon kilidini açıp tekrar deneyin.</string>

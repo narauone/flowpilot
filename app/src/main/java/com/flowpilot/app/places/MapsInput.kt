@@ -138,7 +138,7 @@ internal object MapsLinks {
         return single.copy(label = label.take(160))
     }
 
-    fun resolve(start: URI, fetch: (URI) -> Response): MapsInput {
+    inline fun resolve(start: URI, fetch: (URI) -> Response): MapsInput {
         var current = uri(start.toString()) ?: return MapsInput.Invalid
         var fallback: MapsInput = MapsInput.Invalid
         var hint = ""

@@ -76,17 +76,13 @@ internal class PlacesClient(context: Context, private val key: String) {
             "suggestions.placePrediction.placeId,suggestions.placePrediction.structuredFormat,suggestions.placePrediction.text", body))
     }
 
-    suspend fun details(id: String, token: UUID? = null): Place {
+    suspend fun details(id: String, token: UUID? = null, feature: String? = null): Place {
         require(MapsLinks.placeId.matches(id))
         val session = token?.let { "&sessionToken=$it" }.orEmpty()
-        return GoogleWire.details(call("https://places.googleapis.com/v1/places/$id?languageCode=$language$session",
-            "displayName,formattedAddress,location")) ?: throw IOException()
-    }
-
-    suspend fun resolve(url: String): String? {
-        require(MapsLinks.uri(url) != null)
-        return GoogleWire.resolvedId(call("https://mapstools.googleapis.com/v1:resolveMapsUrls",
-            body = buildJsonObject { putJsonArray("urls") { add(url) } }))
+        val fields = "displayName,formattedAddress,location" + if (feature != null) ",googleMapsUri" else ""
+        val data = call("https://places.googleapis.com/v1/places/$id?languageCode=$language$session", fields)
+        if (feature != null && !GoogleWire.matchesFeature(data, feature)) throw IOException()
+        return GoogleWire.details(data) ?: throw IOException()
     }
 
     suspend fun match(query: String, feature: String?): Place? {
