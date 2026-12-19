@@ -41,10 +41,10 @@ internal fun AssistantMark() {
         fun star(x: Float, y: Float, r: Float) {
             val path = Path().apply {
                 moveTo(x*u, (y-r)*u)
-                quadraticBezierTo((x+r*.15f)*u, (y-r*.15f)*u, (x+r)*u, y*u)
-                quadraticBezierTo((x+r*.15f)*u, (y+r*.15f)*u, x*u, (y+r)*u)
-                quadraticBezierTo((x-r*.15f)*u, (y+r*.15f)*u, (x-r)*u, y*u)
-                quadraticBezierTo((x-r*.15f)*u, (y-r*.15f)*u, x*u, (y-r)*u)
+                quadraticTo((x+r*.15f)*u, (y-r*.15f)*u, (x+r)*u, y*u)
+                quadraticTo((x+r*.15f)*u, (y+r*.15f)*u, x*u, (y+r)*u)
+                quadraticTo((x-r*.15f)*u, (y+r*.15f)*u, (x-r)*u, y*u)
+                quadraticTo((x-r*.15f)*u, (y-r*.15f)*u, x*u, (y-r)*u)
                 close()
             }
             drawPath(path,tint)
