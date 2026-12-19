@@ -50,8 +50,8 @@ android {
     buildTypes {
         debug {
             // Coexists with the release install instead of replacing it with a debug-signed APK.
-            applicationIdSuffix = ".debug.maps3"
-            versionNameSuffix = "-dev3"
+            applicationIdSuffix = ".debug.maps4"
+            versionNameSuffix = "-dev4"
         }
         release {
             isMinifyEnabled = true
@@ -114,4 +114,13 @@ dependencies {
     testImplementation(libs.truth)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Report only the public fixture outcome in development CI.
+if (System.getenv("GITHUB_REPOSITORY") == "narauone/flowpilot") {
+    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+        addTestOutputListener { _, event ->
+            if (event.message.startsWith("Public Maps check ")) logger.lifecycle(event.message.trim())
+        }
+    }
 }

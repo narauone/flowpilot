@@ -25,7 +25,7 @@ internal object MapsLinks {
     private val pair = Regex("""($NUMBER)\s*,\s*($NUMBER)(?:\s*\([^)]*\))?""")
     private val marker = Regex("""!3d($NUMBER)!4d($NUMBER)(?=[!/?&#]|$)""")
     private val webLink = Regex("""(?i)https?://[^\s<>"]+""")
-    private val placeId = Regex("[A-Za-z0-9_-]{8,255}")
+    internal val placeId = Regex("[A-Za-z0-9_-]{8,255}")
     private val plusCode = Regex("""(?i)^[23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,}.*""")
     fun addressResult(lat: Double, lon: Double, feature: String?, address: String?, query: String): Place {
         val line = address.orEmpty().trim()
@@ -48,7 +48,7 @@ internal object MapsLinks {
         if (value.length > 8192) return null
         val url = URI(value)
         if (url.scheme?.lowercase(Locale.ROOT) != "https" || url.rawUserInfo != null ||
-            url.port != -1 || url.normalize().rawPath != url.rawPath) return null
+            url.port != -1 || url.path.split('/').any { it == "." || it == ".." }) return null
         val host = url.host?.lowercase(Locale.ROOT) ?: return null
         val path = url.rawPath
         val mapsPath = path == "/maps" || path.startsWith("/maps/")
@@ -92,7 +92,10 @@ internal object MapsLinks {
         val path = decode(url.rawPath)
         val name = path.substringAfter("/place/", "").substringBefore('/').trim()
         val query = args["destination"] ?: args["query"] ?: args["q"] ?: args["daddr"]
-        val id = (args["query_place_id"] ?: args["destination_place_id"] ?: args["place_id"]
+        val pathId = path.substringAfter("!1s", "").substringBefore('!').takeIf {
+            it.startsWith("ChIJ") && placeId.matches(it)
+        }
+        val id = (args["query_place_id"] ?: args["destination_place_id"] ?: args["place_id"] ?: pathId
             ?: query?.takeIf { it.startsWith("place_id:") }?.removePrefix("place_id:"))
             ?.takeIf(placeId::matches)
         if (!path.startsWith("/maps/dir/")) {
@@ -107,7 +110,7 @@ internal object MapsLinks {
             }
             return pin(it, label.take(160))
         }
-        val text = target.takeUnless { it.startsWith("place_id:") || it.startsWith("@") }.orEmpty()
+        val text = target.takeUnless { it.startsWith("place_id:") || it.startsWith("@") || it.startsWith("0x") }.orEmpty()
         return when {
             id != null -> MapsInput.Search(text.take(256), id)
             text.isNotBlank() && text.length <= 256 && !text.contains("://") -> MapsInput.Search(text)
@@ -115,7 +118,7 @@ internal object MapsLinks {
         }
     }
 
-    data class Response(val location: String? = null, val preview: String? = null)
+    data class Response(val location: String? = null, val preview: String? = null, val verified: Place? = null)
 
     fun expand(short: MapsInput.Short, redirect: (URI) -> String?): MapsInput =
         resolve(short.uri) { Response(location = redirect(it)) }
@@ -155,6 +158,7 @@ internal object MapsLinks {
                 if (fallback is MapsInput.Search) return fallback
                 throw err
             }
+            response.verified?.takeIf(Place::valid)?.let { return MapsInput.Pin(it) }
             response.preview?.let { html ->
                 val preview = MapPreview.parse(html, hint)
                 if (preview is MapsInput.Search && hint.isEmpty() &&
@@ -166,8 +170,8 @@ internal object MapsLinks {
                 }
             }
             val target = response.location ?: return fallback
-            val next = runCatching { current.resolve(target.trim().replace(" ", "%20")) }.getOrNull() ?: return MapsInput.Invalid
-            current = uri(next.toString()) ?: return MapsInput.Invalid
+            val next = runCatching { current.resolve(target.trim().replace(" ", "%20")) }.getOrNull() ?: return fallback
+            current = uri(next.toString()) ?: return fallback
             val result = parse(current.toString())
             if (result is MapsInput.Pin) return result.copy(place = result.place.let { it.copy(label = it.label.ifBlank { hint }) })
         }

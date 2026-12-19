@@ -1,8 +1,9 @@
 # FlowPilot Status
 
-Last updated: 2026-12-16
+Last updated: 2026-12-19
 
 ## Build state
+- Google Places is optional. Offline fixtures cover feature IDs, link resolution, details and prediction parsing. Live API access depends on the configured project and requires device verification.
 - 2.4.0 (version code 10) release preparation: see CHANGELOG.md for contents. Most additions since 2.3.0 are covered by unit tests only; publication is established by the GitHub release, not by this file.
 - Unreleased notification and alarm volume actions use separate saved percentages per rule. Requests below the device-specific minimum or with mismatched system readback fail; volume steps can round percentages, and notification and ring volume may be linked. Device validation of these actions is pending.
 - 2.3.0 release preparation includes editor save guidance, JSON commands, notification filters and media automation. Signed release publication and APK availability are not established by this status document.

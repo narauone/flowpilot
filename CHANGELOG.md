@@ -5,6 +5,7 @@ All notable FlowPilot changes are documented here.
 ## [Unreleased]
 
 ### Added
+- Google Places live suggestions with an optional encrypted device key and a full-screen result list.
 - Watch Wi-Fi hotspot sharing on Android 16+, device switches, volume, brightness, screen timeout and locking. Configure target levels in triggers and conditions.
 - Wi-Fi on/off events and additional conditions for connectivity, device state, calls, media, ambient light and areas.
 - Area entry and exit triggers now accept place searches and shared or pasted Google Maps links. Current location also updates both coordinates together.
@@ -15,6 +16,7 @@ All notable FlowPilot changes are documented here.
 - Play sound's `ALARM` preset now plays on the Android alarm stream (`AudioAttributes.USAGE_ALARM`) so it follows alarm volume.
 
 ### Fixed
+- Handle shared Maps links that identify a venue by feature ID or an empty place path.
 - Recover named Maps markers from additional preview formats and keep the place name across redirects. Show one clearly labelled Android address match only when unambiguous.
 - Match the full width of the other editor buttons and move the single-trigger delete button inside the trigger card.
 - Refresh geofence permissions on resume. Fix Android backup initialization, document output, import and sharing.
