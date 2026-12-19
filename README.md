@@ -177,6 +177,7 @@ A rule can combine up to five independently configured triggers with OR semantic
   - **Shake:** Shake detection with a per-rule strength slider (6–32 m/s²) under the trigger settings; one shake produces one trigger.
   - **Ambient Light:** Lux drops below or rises above target threshold.
 - 📍 **Hardware Geofencing:** Enter or exit defined geographical zones using Google Play Services `GeofencingClient`. Uses no idle CPU wake-lock, keeps up to 50 queued events across engine restarts, and reuses recent transition coordinates for location template variables. Older coordinates trigger a fresh lookup or leave location values empty.
+  - Tap **Find a place** to search by address, prioritize nearby results, or paste a Google Maps pin. For a shared link, choose FlowPilot in the Android share sheet, open an entry or exit trigger and tap **Use shared Maps link**. Select a result before saving. Manual coordinates still work.
 - 🏷️ **NFC Tags:** Instant hex UID matching on physical scans. Foreground ReaderMode scans run matching rules automatically; background Android discovery opens FlowPilot and requires explicit confirmation before any matching NFC automation runs.
 - 📞 **Phone & SMS:** Call ringing, answered, outgoing dialed, call ended; SMS received with keyword, prefix, regex, or exact sender matching.
 - 🔔 **Notifications:** Incoming notifications from selected apps with keyword filtering. FlowPilot's own status notifications and HyperOS volume/headphone UI notifications are ignored, and notification rules ask the system to rebind the listener if Android leaves it unbound after an in-place update or OEM process kill.
@@ -267,6 +268,7 @@ FlowPilot uses **Shizuku** to perform elevated actions (Mobile Data, Airplane Mo
 FlowPilot is engineered with an uncompromised commitment to user privacy:
 
 - 🚫 **Zero Telemetry:** No Firebase Analytics, no Sentry, no remote crash reporters, and zero tracking SDKs.
+- **Place search** uses the Android geocoder as you type and may send the query and an optional nearby search area to its provider. Explicit Photon searches send the query to photon.komoot.io (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)). Pins are parsed locally. Expanding short links contacts Google. Exact Place ID lookup requires an optional user key for Google Places API (New), can incur charges and never saves the key.
 - 🔄 **Optional Update Checks:** Release builds automatically check the public GitHub Releases API by default, at most once a day, without sending an account or device identifier. Disable automatic checks in Settings; manual checks remain available. Debug builds do not check.
 - 📵 **No Cloud Synchronization:** FlowPilot does not automatically synchronize rules, logs, or secrets to a cloud account. User-configured actions can send selected data to external recipients.
 - 🛡️ **Android Keystore Protection:** Webhook secrets, tokens, and sensitive headers are encrypted with AES-256-GCM using Android Keystore keys, hardware-backed when supported by the device.

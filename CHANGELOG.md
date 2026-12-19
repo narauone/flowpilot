@@ -5,6 +5,7 @@ All notable FlowPilot changes are documented here.
 ## [Unreleased]
 
 ### Added
+- Area entry and exit triggers now accept place searches and shared or pasted Google Maps links. Current location also updates both coordinates together.
 - Play sound now supports an optional "Stop when unlocked" (`soundStopOnUnlock`, JSON command `PLAY_SOUND` param `stopOnUnlock`) option that stops playback on `ACTION_USER_PRESENT` and cleans up its receiver when playback ends.
 
 ### Changed

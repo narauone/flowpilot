@@ -1390,4 +1390,23 @@
     <string name="sms_recipient_placeholder">e.g. +90555... or ${sms.sender}</string>
     <string name="sms_message_placeholder">e.g. Received code: ${sms.otp}</string>
     <string name="backup_type_standard">Standard backup</string>
+    <string name="place_find">Find a place</string>
+    <string name="place_shared">Use shared Maps link</string>
+    <string name="place_hint">Place, address or Maps link</string>
+    <string name="place_privacy">Suggestions use Android geocoding, which may go online. Tap a result to set both coordinates.</string>
+    <string name="place_near">Prefer nearby places</string>
+    <string name="place_location_error">Location unavailable. Check location access or search by city.</string>
+    <string name="place_invalid">Use a Google Maps link with a pin or place, or enter coordinates.</string>
+    <string name="place_failed">Lookup failed. Try again or paste a full link with coordinates.</string>
+    <string name="place_empty">No matches. Add a city or try another provider.</string>
+    <string name="place_use">Use these coordinates</string>
+    <string name="place_resolve">Expand link with Google Maps</string>
+    <string name="place_credit">Photon · © OpenStreetMap contributors · openstreetmap.org/copyright</string>
+    <string name="place_google">Google Maps</string>
+    <string name="place_id_help">Exact ID lookup requires your own Google Places API key and may incur charges. The key is not saved. You can also paste a pin link.</string>
+    <string name="place_key">Places API key (optional)</string>
+    <string name="place_lookup_id">Look up ID with Google Places</string>
+    <string name="place_android">Search Android for “%1$s”</string>
+    <string name="place_osm">Search OpenStreetMap via Photon</string>
+    <string name="place_received">Open an area entry or exit trigger and tap Use shared Maps link.</string>
 </resources>

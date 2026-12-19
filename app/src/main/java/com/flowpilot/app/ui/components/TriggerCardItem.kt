@@ -197,6 +197,7 @@ fun TriggerCardItem(
     onGeofenceLatitudeChange: (Double) -> Unit = {},
     geofenceLongitude: Double = 0.0,
     onGeofenceLongitudeChange: (Double) -> Unit = {},
+    onGeofencePointChange: (Double, Double, String) -> Unit = { _, _, _ -> },
     geofenceRadiusMeters: Int = 150,
     onGeofenceRadiusChange: (Int) -> Unit = {},
 ) {
@@ -1045,11 +1046,12 @@ fun TriggerCardItem(
                 TriggerEvent.GEOFENCE_EXIT -> {
                     val coroutineScope = rememberCoroutineScope()
                     var isAcquiringLocation by remember { mutableStateOf(false) }
-                    var latText by remember(geofenceLatitude) {
-                        mutableStateOf(if (geofenceLatitude != 0.0) geofenceLatitude.toString() else "")
+                    val hasPoint = geofenceLatitude != 0.0 || geofenceLongitude != 0.0
+                    var latText by remember(geofenceLatitude, hasPoint) {
+                        mutableStateOf(if (hasPoint) geofenceLatitude.toString() else "")
                     }
-                    var lngText by remember(geofenceLongitude) {
-                        mutableStateOf(if (geofenceLongitude != 0.0) geofenceLongitude.toString() else "")
+                    var lngText by remember(geofenceLongitude, hasPoint) {
+                        mutableStateOf(if (hasPoint) geofenceLongitude.toString() else "")
                     }
 
                     val hasBackgroundPermission = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
@@ -1073,14 +1075,20 @@ fun TriggerCardItem(
 
                     Spacer(Modifier.height(10.dp))
 
+                    val updatePoint by rememberUpdatedState(onGeofencePointChange)
+                    PlacePicker(enabled = !isAcquiringLocation) { place ->
+                        updatePoint(place.lat, place.lon, place.label.take(100))
+                        latText = place.lat.toString()
+                        lngText = place.lon.toString()
+                    }
+                    Spacer(Modifier.height(6.dp))
                     Button(
                         onClick = {
                             coroutineScope.launch {
                                 isAcquiringLocation = true
                                 val coords = com.flowpilot.app.engine.LocationFetcher.getCoordinates(context, isBackgroundExecution = false)
                                 if (coords != null) {
-                                    onGeofenceLatitudeChange(coords.first)
-                                    onGeofenceLongitudeChange(coords.second)
+                                    updatePoint(coords.first, coords.second, "")
                                     latText = coords.first.toString()
                                     lngText = coords.second.toString()
                                 }
