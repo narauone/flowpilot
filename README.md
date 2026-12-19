@@ -266,6 +266,14 @@ FlowPilot uses **Shizuku** to perform elevated actions (Mobile Data, Airplane Mo
 
 ---
 
+## FlowPilot AI (optional)
+
+Open the middle tab, choose Add provider and connect Gemini, Groq, OpenRouter, OpenAI, Claude, DeepSeek, Mistral, Cerebras, a custom OpenAI-compatible API or Ollama. Use the API base including the version path. A local Ollama server can use `http://127.0.0.1:11434/v1` on the phone. Use HTTPS for remote servers. Check access to load models and choose a chat model. The star saves a default. A successful model list does not guarantee inference access.
+
+Review each outgoing prompt. It includes recent messages, a capability catalog and optional selected rule types, delays, cooldown, access requirements, conflict count and diagnostic codes. Pasted Maps URLs can be resolved with Google before review. The selected point stays on the device unless you include it in your text. Only use trusted endpoints. Each provider applies its own fees and data policies. A fallback receives a retry only when allowed for that request.
+
+Drafts stay in memory. Edit details locally before confirming. Check permissions and engine state separately. Keys and up to 20 conversations of 40 messages are encrypted locally outside automation backups. Delete conversations in History or remove a profile in Providers. No developer account or AI service is required for manual rules.
+
 ## 🔒 Privacy & Zero-Trust Promise
 
 FlowPilot is engineered with an uncompromised commitment to user privacy:

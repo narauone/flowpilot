@@ -5,6 +5,7 @@ All notable FlowPilot changes are documented here.
 ## [Unreleased]
 
 ### Added
+- Optional FlowPilot AI with user-configured providers, encrypted conversations, model selection and editable automation previews. Every request and rule change requires approval.
 - Search for named locations using Android and OpenStreetMap without an API key. Indicate address-only results and avoid reusing a stale venue name when changing a pin.
 - Watch Wi-Fi hotspot sharing on Android 16+, device switches, volume, brightness, screen timeout and locking. Configure target levels in triggers and conditions.
 - Wi-Fi on/off events and additional conditions for connectivity, device state, calls, media, ambient light and areas.

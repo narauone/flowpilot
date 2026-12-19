@@ -74,6 +74,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private val capabilities = CapabilityManager(app)
     private val manualRunner = ManualRuleRunner(app, repository)
 
+    internal val assistant by lazy { com.flowpilot.app.ai.Assistant(app, viewModelScope, repository) }
+
     val automations = MutableStateFlow<List<AutomationUI>>(emptyList())
     val executionHistory: StateFlow<List<ExecutionHistoryEntry>> = repository.executionHistory
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

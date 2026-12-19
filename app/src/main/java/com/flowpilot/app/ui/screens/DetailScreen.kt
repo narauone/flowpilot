@@ -98,6 +98,7 @@ fun DetailScreen(
     initialRule: Automation,
     inspectRule: (Automation) -> Unit = {},
     showConflictWarning: Boolean = true,
+    onDraft: ((Automation) -> Unit)? = null,
     back: () -> Unit,
 ) {
     var pendingShare by remember { mutableStateOf<Automation?>(null) }
@@ -433,7 +434,7 @@ fun DetailScreen(
         )
     }
 
-    if (showConflictWarning && pendingConflicts.isNotEmpty()) {
+    if (onDraft == null && showConflictWarning && pendingConflicts.isNotEmpty()) {
         ConflictWarningDialog(
             conflicts = pendingConflicts,
             onInspect = { id -> existingRules.firstOrNull { it.rule.id == id }?.rule?.let(inspectRule) },
@@ -459,7 +460,7 @@ fun DetailScreen(
         )
     }
 
-    if (showRunConfirm) {
+    if (onDraft == null && showRunConfirm) {
         val hasDirectCall = actions.any { it == ActionType.CALL_NUMBER }
         val runConfirmDesc = stringResource(R.string.test_run_now_confirm_desc)
         val warning = if (hasDirectCall) stringResource(R.string.test_run_now_warning_call) else ""
@@ -514,7 +515,7 @@ fun DetailScreen(
         )
     }
 
-    if (showDeleteConfirm) {
+    if (onDraft == null && showDeleteConfirm) {
         AlertDialog(
             onDismissRequest = { showDeleteConfirm = false },
             title = { Text(stringResource(R.string.dialog_delete_title)) },
@@ -547,6 +548,7 @@ fun DetailScreen(
                 title = { Text(stringResource(R.string.edit_title), fontWeight = FontWeight.Bold) },
                 navigationIcon = { IconButton(back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.content_desc_back)) } },
                 actions = {
+                    if (onDraft == null) {
                     IconButton(
                         onClick = {
                             pendingShare = draftRule()
@@ -577,6 +579,7 @@ fun DetailScreen(
                     }
                     IconButton({ showDeleteConfirm = true }) {
                         Icon(Icons.Default.Delete, stringResource(R.string.btn_delete), tint = MaterialTheme.colorScheme.error)
+                    }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -894,7 +897,7 @@ fun DetailScreen(
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.btn_add_action))
                 }
-                if (actions.isNotEmpty()) {
+                if (onDraft == null && actions.isNotEmpty()) {
                     SecondaryActionButton(
                         onClick = { showRunConfirm = true },
                         shape = RoundedCornerShape(16.dp),
@@ -967,6 +970,7 @@ fun DetailScreen(
                             Spacer(Modifier.height(12.dp))
                             RuleLabelField(label) { label = it }
                             Spacer(Modifier.height(16.dp))
+                            if (onDraft == null) {
                             Text(
                                 stringResource(R.string.shortcut_section_title),
                                 style = MaterialTheme.typography.labelSmall,
@@ -1014,6 +1018,7 @@ fun DetailScreen(
                                         if (shortcutRequested) R.string.shortcut_remove else R.string.shortcut_add,
                                     ),
                                 )
+                            }
                             }
                         }
                     }
@@ -1084,7 +1089,9 @@ fun DetailScreen(
                         }
                         val updatedRule = draftRule(finalName)
                         val conflicts = AutomationConflictAnalyzer.analyze(updatedRule, existingRules.map { it.rule })
-                        if (conflicts.isNotEmpty()) {
+                        if (onDraft != null) {
+                            onDraft(updatedRule)
+                        } else if (conflicts.isNotEmpty()) {
                             pendingSave = updatedRule
                             pendingConflicts = conflicts
                         } else {
@@ -1095,7 +1102,7 @@ fun DetailScreen(
                     modifier = Modifier.weight(1f).height(50.dp),
                     shape = RoundedCornerShape(16.dp),
                 ) {
-                    Text(stringResource(R.string.btn_save_changes))
+                    Text(stringResource(if (onDraft == null) R.string.btn_save_changes else R.string.ai_update_draft))
                 }
             }
         }

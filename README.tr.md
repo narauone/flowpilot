@@ -265,6 +265,14 @@ FlowPilot, yetkili işlemleri (Mobil Veri, Uçak Modu, GPS, Koyu Tema, Uygulama 
 
 ---
 
+## FlowPilot AI (isteğe bağlı)
+
+Orta sekmede sağlayıcı ekleyin, erişimi kontrol edip sohbet modelini seçin. Yıldız varsayılan modeli kaydeder. Gemini, Groq, OpenRouter, OpenAI, Claude, DeepSeek, Mistral, Cerebras, OpenAI uyumlu özel sunucular ve Ollama desteklenir. Telefondaki Ollama için `http://127.0.0.1:11434/v1`, uzak sunucular için HTTPS kullanın. Model listesi sohbet erişimini garanti etmez.
+
+Göndermeden önce son mesajları, seçili kuralın özetini ve tanılama kodlarını inceleyin. Sağlayıcı ayrıca uygulama yeteneklerini alır. Haritalar bağlantıları Google ile kontrol edilebilir. Yedek sağlayıcı her istekte ayrıca onay gerektirir. Yalnızca güvendiğiniz sunucuları kullanın. Sağlayıcı ücretleri ve veri politikaları geçerlidir.
+
+Taslakları cihazda düzenleyip onaylayın. Anahtarlar ve her biri 40 mesaj içeren en fazla 20 sohbet cihazda şifrelenir. Otomasyon yedeklerine eklenmez. Sohbetleri geçmişten, sağlayıcıları ayarlardan silebilirsiniz. Manuel kurallar yapay zekâ gerektirmez.
+
 ## 🔒 Gizlilik ve Sıfır-Güven İlkesi
 
 FlowPilot kullanıcı gizliliğine tavizsiz bir bağlılıkla tasarlanmıştır:

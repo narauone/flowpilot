@@ -43,15 +43,15 @@ import com.flowpilot.app.ui.tutorial.tutorialAnchor
 import com.flowpilot.app.update.UpdateDownloadResult
 import com.flowpilot.app.update.UpdateDownloader
 
-enum class Page { HOME, SETTINGS, CREATE, PERMISSIONS, HISTORY, DETAIL }
+enum class Page { HOME, AI, SETTINGS, CREATE, PERMISSIONS, HISTORY, DETAIL }
 
 @Composable
 fun FlowPilotRoot(vm: AppViewModel = viewModel()) {
     // Restore the picker host after rotation without restoring a half-built editor.
     var page by androidx.compose.runtime.saveable.rememberSaveable(
-        stateSaver = androidx.compose.runtime.saveable.Saver<Page, Boolean>(
-            save = { it == Page.SETTINGS },
-            restore = { if (it) Page.SETTINGS else Page.HOME },
+        stateSaver = androidx.compose.runtime.saveable.Saver<Page, String>(
+            save = { it.name },
+            restore = { when (it) { "AI" -> Page.AI; "SETTINGS" -> Page.SETTINGS; else -> Page.HOME } },
         )
     ) { mutableStateOf(Page.HOME) }
     var permissionsReturnPage by remember { mutableStateOf(Page.HOME) }
@@ -108,6 +108,7 @@ fun FlowPilotRoot(vm: AppViewModel = viewModel()) {
                         permissions = { permissionsRule = it; permissionsReturnPage = Page.HOME; page = Page.PERMISSIONS },
                         bottomBar = { BottomBar(Page.HOME) { page = it } },
                     )
+                    Page.AI -> com.flowpilot.app.ai.AssistantScreen(vm) { BottomBar(Page.AI) { page = it } }
                     Page.SETTINGS -> SettingsScreen(
                         vm = vm,
                         permissions = {
@@ -223,6 +224,12 @@ private fun BottomBar(current: Page, onSelect: (Page) -> Unit) {
             onClick = { onSelect(Page.HOME) },
             icon = { Icon(Icons.Default.Bolt, null) },
             label = { Text(androidx.compose.ui.res.stringResource(com.flowpilot.app.R.string.nav_home)) },
+        )
+        NavigationBarItem(
+            selected = current == Page.AI,
+            onClick = { onSelect(Page.AI) },
+            icon = { com.flowpilot.app.ai.AssistantMark() },
+            label = { Text(androidx.compose.ui.res.stringResource(R.string.ai_title)) },
         )
         NavigationBarItem(
             modifier = Modifier.tutorialAnchor("home_bottom_settings"),

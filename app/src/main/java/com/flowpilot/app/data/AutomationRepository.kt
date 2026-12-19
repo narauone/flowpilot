@@ -1,6 +1,9 @@
 package com.flowpilot.app.data
 
 import android.content.Context
+import com.flowpilot.app.ai.Operation
+import com.flowpilot.app.ai.Planner
+import com.flowpilot.app.ai.Proposal
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.MutablePreferences
@@ -691,6 +694,48 @@ class AutomationRepository(private val context: Context) {
             notifyWidgets()
         }
         return clone
+    }
+
+    /** Recheck the exact reviewed revision and conflicts under the same lock as the write. */
+    internal suspend fun applyReviewed(proposal: Proposal, reviewed: Map<String, Long>) {
+        val rule = proposal.candidate
+        val op = proposal.operation
+        withStateLock {
+            editRules { prefs ->
+                val rules = loadRulesForWrite(prefs).orEmpty()
+                val before = proposal.original
+                if (op != Operation.CREATE) {
+                    requireNotNull(before)
+                    val stored = rules.single { it.id == before.id }
+                    require(stored.executionRevision == before.executionRevision)
+                    if (op != Operation.DUPLICATE) require(rule.id == before.id)
+                }
+                val inserting = op == Operation.CREATE || op == Operation.DUPLICATE
+                if (inserting) require(rules.none { it.id == rule.id } && rules.size < 1000)
+                if (op != Operation.DELETE && op != Operation.DISABLE) {
+                    require(Planner.valid(rule) && !Planner.cycle(rule, rules))
+                    val conflicts = proposal.conflicts(rules)
+                    require(rules.filter { it.id in conflicts }.associate { it.id to it.executionRevision } == reviewed)
+                }
+                val revision = nextExecutionRevision(prefs)
+                fun save(candidate: Automation) = revokePendingExecution(candidate.normalizeTriggerStorage().copy(
+                    executionRevision = revision, name = candidate.normalizedName,
+                )).withEncryptedSecrets()
+                val updated = rules.mapNotNull { current ->
+                    when {
+                        current.id != rule.id -> current
+                        op == Operation.DELETE -> null
+                        op == Operation.ENABLE || op == Operation.DISABLE -> save(current.copy(enabled = op == Operation.ENABLE))
+                        else -> save(rule.copy(lastTriggeredAt = current.lastTriggeredAt))
+                    }
+                }.toMutableList()
+                if (inserting) updated.add(save(rule))
+                requireUniqueIds(updated)
+                prefs[key] = json.encodeToString(listSerializer, updated)
+            }
+        }
+        cleanupOrphanTtsFiles()
+        notifyWidgets()
     }
 
     suspend fun update(rule: Automation) {
