@@ -27,12 +27,33 @@ internal object MapsLinks {
     private val webLink = Regex("""(?i)https?://[^\s<>"]+""")
     internal val placeId = Regex("[A-Za-z0-9_-]{8,255}")
     private val plusCode = Regex("""(?i)^[23456789CFGHJMPQRVWX]{2,8}\+[23456789CFGHJMPQRVWX]{2,}.*""")
-    fun addressResult(lat: Double, lon: Double, feature: String?, address: String?, query: String): Place {
+    private val unitNumber = Regex("""(?i)^(?:(?:shop|door|plot|flat|house|unit|suite|block|floor|building|store|survey|room|apt|apartment|no)\.?\s*(?:no\.?|number|#)?\s*[:.-]?\s*[a-z]?\s*\d|#?\d+[\d,/ -]*[a-z]?$)""")
+
+    // A building number or plus code is an address, even if Android calls it a feature.
+    fun providerName(value: String?): String {
+        val name = value.orEmpty().trim()
+        return name.takeIf {
+            it.any(Char::isLetter) && !plusCode.matches(it) && !unitNumber.containsMatchIn(it) &&
+                !it.contains("://") && !it.equals("null", true) && !it.equals("Google Maps", true)
+        }.orEmpty()
+    }
+
+    fun addressResult(lat: Double, lon: Double, feature: String?, address: String?): Place {
         val line = address.orEmpty().trim()
-        val title = feature.orEmpty().trim().takeIf {
-            it.any(Char::isLetter) && !plusCode.matches(it) && it != line && !it.contains("://")
-        } ?: query.trim()
-        return Place(lat, lon, title, line.takeUnless { it.equals(title, true) }.orEmpty())
+        val name = providerName(feature).takeUnless { it.equals(line, true) }.orEmpty()
+        return Place(lat, lon, name, line.ifBlank { if (name.isBlank()) feature.orEmpty() else "" })
+    }
+
+    /** Return only independently named places. Never attach a search term to another provider's pin. */
+    fun namedHits(query: String, results: List<Place>): List<Place> {
+        val terms = query.trim().lowercase(Locale.ROOT).split(Regex("""[^\p{L}\p{M}\p{N}]+"""))
+            .filter { it.isNotEmpty() }
+        if (terms.isEmpty()) return emptyList()
+        return results.filter { point ->
+            val name = point.label.lowercase(Locale.ROOT)
+            val full = name + " " + point.address.lowercase(Locale.ROOT)
+            name.isNotBlank() && terms.any { name.contains(it) } && terms.all { full.contains(it) }
+        }
     }
 
     private val google = setOf("google.com", "google.co.in", "google.co.uk", "google.com.tr")
@@ -100,7 +121,7 @@ internal object MapsLinks {
             ?.takeIf(placeId::matches)
         if (!path.startsWith("/maps/dir/")) {
             marker.find(path + "!" + args["data"].orEmpty())?.let {
-                return pin(it, name.takeUnless(pair::matches).orEmpty().take(120))
+                return pin(it, providerName(name.takeUnless(pair::matches)).take(120))
             }
         }
         val target = query ?: name.ifEmpty { path.substringAfter("/search/", "").substringBefore('/') }
@@ -108,7 +129,7 @@ internal object MapsLinks {
             val label = name.takeUnless(pair::matches).orEmpty().ifBlank {
                 target.substringAfter('(', "").substringBeforeLast(')').trim()
             }
-            return pin(it, label.take(160))
+            return pin(it, providerName(label).take(160))
         }
         val text = target.takeUnless { it.startsWith("place_id:") || it.startsWith("@") || it.startsWith("0x") }.orEmpty()
         return when {
@@ -129,13 +150,10 @@ internal object MapsLinks {
         val label = query.substringBefore(",").trim()
         if (label.isBlank() || !label.any(Char::isLetter) || label.startsWith("0x") || label.contains("://")) return null
         val matches = single.label.equals(label, true) || single.address.substringBefore(",").trim().equals(label, true)
-        // Google often includes the full street address in the preview while Android returns
-        // that same address without the venue name. Require every address component to agree.
-        val expected = query.substringAfter(',', "").trim()
-        val fullAddressMatches = expected.length >= 12 && expected.any(Char::isDigit) &&
-            expected.equals(single.address.trim(), ignoreCase = true)
-        if (!matches && !fullAddressMatches && !single.address.equals(query, true)) return null
-        return single.copy(label = label.take(160))
+        if (!matches && !single.address.equals(query, true)) return null
+        val provider = single.label.takeIf { it.equals(label, true) }
+            ?: single.address.substringBefore(",").trim().takeIf { it.equals(label, true) }
+        return providerName(provider).takeIf { it.isNotBlank() }?.let { single.copy(label = it.take(160)) }
     }
 
     inline fun resolve(start: URI, fetch: (URI) -> Response): MapsInput {
@@ -150,7 +168,7 @@ internal object MapsLinks {
             if (parsed is MapsInput.Search && parsed.query.isNotBlank() &&
                 !current.path.startsWith("/maps/dir/") && !current.path.startsWith("/maps/search/") &&
                 !parsed.query.startsWith("0x") && !parsed.query.startsWith("loc:")) {
-                hint = parsed.query
+                hint = providerName(parsed.query.substringBefore(","))
                 fallback = parsed
             }
             if (parsed is MapsInput.Search && parsed.placeId != null) fallback = parsed

@@ -13,8 +13,8 @@ android {
         applicationId = "com.flowpilot.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 10
-        versionName = "2.4.0"
+        versionCode = 11
+        versionName = "2.4.1-rc1"
     }
 
     signingConfigs {
@@ -50,8 +50,8 @@ android {
     buildTypes {
         debug {
             // Coexists with the release install instead of replacing it with a debug-signed APK.
-            applicationIdSuffix = ".debug.maps4"
-            versionNameSuffix = "-dev4"
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-dev"
         }
         release {
             isMinifyEnabled = true
@@ -114,13 +114,4 @@ dependencies {
     testImplementation(libs.truth)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
-}
-
-// Report only the public fixture outcome in development CI.
-if (System.getenv("GITHUB_REPOSITORY") == "narauone/flowpilot") {
-    tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
-        addTestOutputListener { _, event ->
-            if (event.message.startsWith("Public Maps check ")) logger.lifecycle(event.message.trim())
-        }
-    }
 }

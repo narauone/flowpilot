@@ -54,7 +54,7 @@ internal object MapPreview {
         }
         val title = (fields["og:title"] ?: fields["twitter:title"] ?: fields["name"]
             ?: titleTag.find(html)?.groupValues?.get(1)?.let(::unescape)).orEmpty().trim().removeSuffix(" - Google Maps")
-        val name = title.substringBefore(" · ").trim().takeUnless { it.equals("Google Maps", true) }.orEmpty()
+        val name = MapsLinks.providerName(title.substringBefore(" · "))
         val address = title.substringAfter(" · ", "").trim()
         val canonical = listOfNotNull(fields["og:url"], fields["canonical"])
             .firstNotNullOfOrNull { (MapsLinks.parse(it) as? MapsInput.Pin)?.place }

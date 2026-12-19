@@ -3,7 +3,7 @@
 Last updated: 2026-12-19
 
 ## Build state
-- Google Places is optional. Offline fixtures cover feature IDs, link resolution, details and prediction parsing. Live API access depends on the configured project and requires device verification.
+- Keyless place search keeps provider names and coordinates together. Unit coverage includes address-only results, duplicate matches, preview feature IDs and existing rule persistence. Physical upgrade testing requires an APK signed by the original publisher.
 - 2.4.0 (version code 10) release preparation: see CHANGELOG.md for contents. Most additions since 2.3.0 are covered by unit tests only; publication is established by the GitHub release, not by this file.
 - Unreleased notification and alarm volume actions use separate saved percentages per rule. Requests below the device-specific minimum or with mismatched system readback fail; volume steps can round percentages, and notification and ring volume may be linked. Device validation of these actions is pending.
 - 2.3.0 release preparation includes editor save guidance, JSON commands, notification filters and media automation. Signed release publication and APK availability are not established by this status document.
@@ -132,7 +132,7 @@ Last updated: 2026-12-19
   - Foreground service location type (`FOREGROUND_SERVICE_LOCATION`) attached to `AutomationService`.
   - Dynamic template variables: general `${...}` context (notification, SMS, call, app, Wi-Fi, Bluetooth, NFC, shake, light, geofence, screen, power), with location aliases preserved.
 - Location Geofencing triggers (`GEOFENCE_ENTER`, `GEOFENCE_EXIT`) (unit tests passed; device smoke test pending):
-  - The editor supports Android geocoder suggestions, optional nearby ranking, explicit Photon searches and Google Maps imports. Verify provider coverage, Android sharing and live redirects on device.
+  - The editor supports Android geocoder suggestions, nearby ranking, Photon name fallback and Maps imports. Verify provider coverage, Android sharing and live redirects on device.
   - Empty creation, Wi-Fi radio events, condition filtering, automatic link resolution and Android document picker handling need physical-device checks.
   - Hardware-assisted geofencing via Google Play Services `GeofencingClient` with event-driven battery behavior and zero CPU wake-locks while idle.
   - Persistent DataStore event queue (`geofence_event_queue`, max 50 events) with `GeofenceBroadcastReceiver` and `AutomationService` reconciliation.

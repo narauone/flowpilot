@@ -22,7 +22,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.flowpilot.app.R
 import com.flowpilot.app.engine.LocationFetcher
 import com.flowpilot.app.places.*
-import java.util.UUID
 import kotlinx.coroutines.*
 
 internal val LocalSharedMap = compositionLocalOf<MutableState<String?>?> { null }
@@ -48,24 +47,9 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
     Dialog(onDismissRequest = { open = false },
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val context = LocalContext.current
-        var configuring by remember { mutableStateOf(false) }
-        var revision by remember { mutableIntStateOf(0) }
         var near by remember { mutableStateOf<Place?>(null) }
         var locating by remember { mutableStateOf(false) }
         var noLocation by remember { mutableStateOf(false) }
-        var client by remember(revision) { mutableStateOf<PlacesClient?>(null) }
-        var loaded by remember(revision) { mutableStateOf(false) }
-        var unreadable by remember(revision) { mutableStateOf(false) }
-        LaunchedEffect(revision) {
-            val key = withContext(Dispatchers.IO) { runCatching { PlacesAccess.read(context) }.getOrNull() }
-            client = key?.let { PlacesClient(context, it) }
-            unreadable = key == null && PlacesAccess.configured(context)
-            loaded = true
-        }
-        if (configuring) PlacesSettings(
-            onDismiss = { configuring = false },
-            onChanged = { configuring = false; revision++ },
-        )
         LaunchedEffect(locating) {
             if (locating) {
                 near = LocationFetcher.getCoordinates(context)?.let { Place(it.first, it.second) }
@@ -77,16 +61,12 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
         val link = remember(trimmed) { MapsLinks.sharedLink(trimmed) }
         val input = remember(trimmed) { MapsLinks.parse(trimmed) }
         val typed = link == null && (input is MapsInput.Search && input.placeId == null || trimmed.isEmpty())
-        val token = remember(client, trimmed.isBlank(), typed) { UUID.randomUUID() }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.safeDrawingPadding().imePadding().padding(horizontal = 18.dp)) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { open = false }) { Icon(Icons.Default.Close, stringResource(R.string.btn_cancel)) }
                     Text(stringResource(R.string.place_find), Modifier.weight(1f),
                         style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    IconButton(onClick = { configuring = true }) {
-                        Icon(Icons.Default.Settings, stringResource(R.string.places_title))
-                    }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = { text = it.take(8192) },
@@ -101,7 +81,6 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
                     singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)
                 )
                 Spacer(Modifier.height(10.dp))
-                if (unreadable) Text(stringResource(R.string.places_unreadable))
                 shared?.value?.let { url ->
                     TextButton(onClick = { text = url; shared.value = null }) { Text(stringResource(R.string.place_shared)) }
                 }
@@ -113,14 +92,11 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
                     if (noLocation) Text(stringResource(R.string.place_location_error))
                 }
                 if (trimmed.isEmpty()) {
-                    Text(stringResource(if (client != null) R.string.places_live_hint else R.string.place_privacy),
+                    Text(stringResource(R.string.place_privacy),
                         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (loaded && client == null) TextButton(onClick = { configuring = true }) {
-                        Text(stringResource(R.string.places_setup_hint))
-                    }
-                } else if (loaded) {
-                    key(trimmed, near, client) {
-                        PlaceResults(input, link, client, near, token, { configuring = true }, { text = "" }) {
+                } else {
+                    key(trimmed, near) {
+                        PlaceResults(input, link, near, { text = "" }) {
                             onPick(it)
                             open = false
                         }
@@ -131,86 +107,66 @@ internal fun PlacePicker(enabled: Boolean, onPick: (Place) -> Unit) {
     }
 }
 
-private enum class Source { AUTO, ANDROID, OSM }
-
 @Composable
-private fun PlaceResults(input: MapsInput, link: String?, client: PlacesClient?, near: Place?, token: UUID,
-                         configure: () -> Unit, clear: () -> Unit, onPick: (Place) -> Unit) {
+private fun PlaceResults(
+    input: MapsInput, link: String?, near: Place?, clear: () -> Unit, onPick: (Place) -> Unit,
+) {
     val context = LocalContext.current
-    var source by remember { mutableStateOf(Source.AUTO) }
-    var choices by remember { mutableStateOf(emptyList<Prediction>()) }
-    var selected by remember { mutableStateOf<Prediction?>(null) }
     var results by remember { mutableStateOf(emptyList<Place>()) }
-    var google by remember { mutableStateOf(false) }
+    var osm by remember { mutableStateOf(emptyList<Place>()) }
     var estimated by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableIntStateOf(0) }
     var retry by remember { mutableIntStateOf(0) }
-    val pick by rememberUpdatedState(onPick)
+    var more by remember { mutableStateOf(false) }
     val search = input as? MapsInput.Search
     val typed = link == null && search != null && search.placeId == null
+    val canSearch = typed && search != null && search.query.length >= 3
 
-    fun failure(e: Exception) = when ((e as? PlacesFailure)?.status) {
-        400, 401, 403 -> R.string.places_access_error
-        429 -> R.string.places_quota
-        else -> R.string.place_failed
-    }
-
-    LaunchedEffect(source, retry, selected) {
-        val target = selected
+    LaunchedEffect(retry, more) {
         busy = true
         notice = 0
-        results = emptyList()
-        choices = emptyList()
         estimated = false
-        google = false
+        results = emptyList()
+        osm = emptyList()
         try {
             when {
                 input is MapsInput.Pin -> results = listOf(input.place)
                 link != null -> {
                     delay(240)
-                    val resolved = withTimeout(24000) { PlaceLookup.resolve(context, link, client) }
+                    val resolved = withTimeout(24000) { PlaceLookup.resolve(context, link) }
                     if (resolved == null) notice = R.string.place_link_unverified
                     else {
                         results = listOf(resolved.place)
                         estimated = resolved.estimated
-                        google = resolved.google
                     }
                 }
-                search == null -> notice = R.string.place_invalid
-                search.placeId != null -> {
-                    if (client == null) notice = R.string.place_id_help
-                    else {
-                        results = listOf(client.details(search.placeId))
-                        google = true
-                    }
-                }
-                target != null && client != null -> {
-                    val exact = client.details(target.id, token)
-                    ensureActive()
-                    pick(exact.copy(label = exact.label.ifBlank { target.name }))
-                }
-                source == Source.OSM -> results = PlaceLookup.osm(search.query, near)
+                search == null || search.placeId != null -> notice = R.string.place_invalid
                 else -> {
-                    if (search.query.length < 2 && source == Source.AUTO) return@LaunchedEffect
-                    delay(350)
-                    if (client != null && source == Source.AUTO) {
-                        try {
-                            choices = client.suggest(search.query, near, token)
-                            google = choices.isNotEmpty()
-                        } catch (e: CancellationException) { throw e }
-                        catch (e: Exception) { notice = failure(e) }
-                    }
-                    if (choices.isEmpty()) results = PlaceLookup.suggestions(context, search.query, near)
+                    if (search.query.length < 2) return@LaunchedEffect
+                    delay(400)
+                    val android = runCatching { PlaceLookup.suggestions(context, search.query, near) }
+                    ensureActive()
+                    val hits = android.getOrDefault(emptyList())
+                    val named = MapsLinks.namedHits(search.query, hits)
+                    results = named.ifEmpty { hits.map { it.copy(label = "") } }
+                    if (canSearch && (more || named.isEmpty())) {
+                        delay(350)
+                        val photon = runCatching { PlaceLookup.osm(search.query, near) }
+                        ensureActive()
+                        osm = MapsLinks.namedHits(search.query, photon.getOrDefault(emptyList()))
+                            .filterNot { p -> named.any { it.lat == p.lat && it.lon == p.lon } }
+                        if (photon.isFailure && results.isEmpty()) notice = R.string.place_failed
+                    } else if (android.isFailure) notice = R.string.place_failed
                 }
             }
-            if (results.isEmpty() && choices.isEmpty() && notice == 0 && target == null) notice = R.string.place_empty
+            if (results.isEmpty() && osm.isEmpty() && notice == 0) notice = R.string.place_empty
         } catch (_: TimeoutCancellationException) {
             notice = R.string.place_failed
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            if (notice == 0) notice = failure(e)
+        } catch (_: Exception) {
+            notice = R.string.place_failed
         } finally {
             busy = false
         }
@@ -221,34 +177,31 @@ private fun PlaceResults(input: MapsInput, link: String?, client: PlacesClient?,
         if (notice != 0) {
             Text(stringResource(notice), style = MaterialTheme.typography.bodyMedium)
             Row {
-                if (notice != R.string.place_id_help) TextButton(onClick = { retry++ }) {
-                    Text(stringResource(R.string.places_retry))
-                }
+                TextButton(onClick = { retry++ }) { Text(stringResource(R.string.places_retry)) }
                 if (link != null) TextButton(onClick = clear) { Text(stringResource(R.string.places_by_name)) }
-                else if (notice == R.string.places_access_error || notice == R.string.place_id_help)
-                    TextButton(onClick = configure) { Text(stringResource(R.string.places_title)) }
             }
         }
         if (estimated) Text(stringResource(R.string.place_estimated), style = MaterialTheme.typography.bodySmall)
-        if (google) Text(stringResource(R.string.place_google), style = MaterialTheme.typography.labelLarge)
-        else if (source == Source.OSM) Text(stringResource(R.string.place_credit), style = MaterialTheme.typography.bodySmall)
-        else if (typed && results.isNotEmpty()) Text(stringResource(R.string.places_android_source), style = MaterialTheme.typography.labelLarge)
-        choices.forEach { item ->
-            ResultRow(item.name, item.address, null) { selected = item }
-        }
-        results.forEach { point ->
-            ResultRow(point.label.ifBlank { stringResource(R.string.place_use) }, point.address,
-                point.displayCoordinates()) { onPick(point) }
-        }
-        if (typed && !busy && choices.isEmpty() && selected == null && (client == null || results.isEmpty())) {
-            if (source != Source.OSM) TextButton(onClick = { source = Source.OSM }) {
-                Text(stringResource(R.string.place_osm))
-            } else TextButton(onClick = { source = Source.ANDROID }) {
-                Text(stringResource(R.string.places_android_source))
+        if (osm.isNotEmpty()) {
+            Text(stringResource(R.string.place_credit), style = MaterialTheme.typography.bodySmall)
+            osm.forEach { point ->
+                ResultRow(point.label, point.address, point.displayCoordinates()) { onPick(point) }
             }
         }
-        if (selected != null && !busy && notice != 0) TextButton(onClick = { selected = null }) {
-            Text(stringResource(R.string.places_back))
+        if (typed && results.isNotEmpty()) {
+            Text(stringResource(R.string.places_android_source), style = MaterialTheme.typography.labelLarge)
+        }
+        results.forEach { point ->
+            val title = point.label.ifBlank {
+                stringResource(if (point.address.isBlank()) R.string.place_use else R.string.place_address_only)
+            }
+            ResultRow(title, point.address, point.displayCoordinates()) { onPick(point) }
+        }
+        if (typed && !busy && osm.isEmpty() && results.isNotEmpty() && results.none { it.label.isNotBlank() }) {
+            Text(stringResource(R.string.place_name_help), style = MaterialTheme.typography.bodySmall)
+        }
+        if (canSearch && !busy && !more && results.any { it.label.isNotBlank() }) {
+            TextButton(onClick = { more = true }) { Text(stringResource(R.string.place_osm)) }
         }
     }
 }

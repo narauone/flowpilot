@@ -1393,7 +1393,9 @@
     <string name="place_find">Yer bul</string>
     <string name="place_shared">Paylaşılan Haritalar bağlantısını kullan</string>
     <string name="place_hint">Yer, adres veya Haritalar bağlantısı</string>
-    <string name="place_privacy">Android önerileri için bir ad yazın veya Haritalar bağlantısı yapıştırın. Aramalar interneti kullanabilir.</string>
+    <string name="place_privacy">Yer araması Android kullanır. Ad bulunamazsa arama metni OpenStreetMap için Photon hizmetine gönderilir. Haritalar bağlantıları Google ile kontrol edilebilir.</string>
+    <string name="place_address_only">Yalnızca adres</string>
+    <string name="place_name_help">Yer adı bulunamadı. Tam adı almak için yerin Haritalar bağlantısını yapıştırın.</string>
     <string name="place_near">Yakındaki yerlere öncelik ver</string>
     <string name="place_location_error">Konum alınamadı. Konum iznini kontrol edin veya şehir adıyla arayın.</string>
     <string name="place_invalid">İşaretçi veya yer içeren bir Google Haritalar bağlantısı kullanın ya da koordinat girin.</string>
@@ -1401,9 +1403,6 @@
     <string name="place_empty">Eşleşme yok. Şehir ekleyin veya başka bir sağlayıcı deneyin.</string>
     <string name="place_use">Bu koordinatları kullan</string>
     <string name="place_credit">Photon · © OpenStreetMap katkıda bulunanlar · openstreetmap.org/copyright</string>
-    <string name="place_google">Google Maps</string>
-    <string name="place_id_help">Bu yer kimliğini aramak için Google Places hizmetini ayarlayın.</string>
-    <string name="place_key">Places API anahtarı (isteğe bağlı)</string>
     <string name="place_osm">Photon ile OpenStreetMap üzerinde ara</string>
     <string name="place_received">Bölgeye giriş veya çıkış tetikleyicisini açıp Paylaşılan Haritalar bağlantısını kullan seçeneğine dokunun.</string>
     <string name="section_do_empty">Yap</string>
@@ -1559,25 +1558,7 @@
     <string name="check_screen_timeout">Ekran zaman aşımı</string>
     <string name="check_screen_timeout_desc">Kural çalıştığında geçerli ayarı denetle</string>
     <string name="place_estimated">Adres eşleşmesi. Seçmeden önce koordinatları kontrol edin.</string>
-    <string name="places_title">Google Places</string>
-    <string name="places_setup_hint">Canlı yer aramasını ayarla</string>
-    <string name="places_saved">Anahtar kaydedildi · Canlı öneriler açık</string>
-    <string name="places_setup">Canlı öneriler ve yer bilgileri için Places API (New) hizmetini açın. Bu hizmet, adlandırılmış Haritalar bağlantılarını tanımaya da yardımcı olur.</string>
-    <string name="places_replace">Yeni API anahtarı</string>
-    <string name="places_invalid_key">Google API anahtarının tamamını yapıştırın.</string>
-    <string name="places_store_error">Anahtar güncellenemedi. Telefon kilidini açıp tekrar deneyin.</string>
-    <string name="places_privacy_key">Google aramaları ücretlendirebilir. Arama metni, harita bağlantıları ve isteğe bağlı yakın konum Google ile paylaşılır. Anahtar telefonda şifrelenir ve yedeklenmez.</string>
-    <string name="places_console">Google Cloud Console uygulamasını aç</string>
-    <string name="places_restrictions">Android uygulama kısıtlaması · Paket ve SHA-1</string>
-    <string name="places_remove">Kayıtlı anahtarı kaldır</string>
-    <string name="places_save">Anahtarı kaydet</string>
-    <string name="places_browser_error">Tarayıcı açılamadı.</string>
-    <string name="places_unreadable">Okunamayan anahtarı değiştirmek için ayarları açın.</string>
-    <string name="places_live_hint">Bir ad yazın veya Haritalar bağlantısı yapıştırın. Yazarken Google Maps önerileri görünür.</string>
-    <string name="places_access_error">API anahtarınızı, faturalandırmayı ve Places API (New) erişimini kontrol edin.</string>
-    <string name="places_quota">Google Places kullanım sınırına ulaşıldı.</string>
     <string name="places_retry">Tekrar dene</string>
     <string name="places_by_name">Ada göre ara</string>
     <string name="places_android_source">Android sonuçları</string>
-    <string name="places_back">Sonuçlara dön</string>
 </resources>

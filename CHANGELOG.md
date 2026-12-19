@@ -5,7 +5,7 @@ All notable FlowPilot changes are documented here.
 ## [Unreleased]
 
 ### Added
-- Google Places live suggestions with an optional encrypted device key and a full-screen result list.
+- Search for named locations using Android and OpenStreetMap without an API key. Indicate address-only results and avoid reusing a stale venue name when changing a pin.
 - Watch Wi-Fi hotspot sharing on Android 16+, device switches, volume, brightness, screen timeout and locking. Configure target levels in triggers and conditions.
 - Wi-Fi on/off events and additional conditions for connectivity, device state, calls, media, ambient light and areas.
 - Area entry and exit triggers now accept place searches and shared or pasted Google Maps links. Current location also updates both coordinates together.

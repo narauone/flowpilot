@@ -20,7 +20,7 @@ import org.json.JSONObject
 
 internal object PlaceLookup {
     @Suppress("DEPRECATION")
-    suspend fun suggestions(context: Context, query: String, near: Place?, fromLink: Boolean = false): List<Place> =
+    suspend fun suggestions(context: Context, query: String, near: Place?): List<Place> =
         withContext(Dispatchers.IO) {
             if (!Geocoder.isPresent()) throw IOException()
             val geocoder = Geocoder(context)
@@ -49,8 +49,7 @@ internal object PlaceLookup {
                 nearby.ifEmpty { find(null) }
             }
             val places = addresses.filter { it.hasLatitude() && it.hasLongitude() }.map {
-                MapsLinks.addressResult(it.latitude, it.longitude, it.featureName, it.getAddressLine(0),
-                    if (fromLink) "" else query)
+                MapsLinks.addressResult(it.latitude, it.longitude, it.featureName, it.getAddressLine(0))
             }
             rank(places, near)
         }
@@ -107,7 +106,7 @@ internal object PlaceLookup {
         get(url, 2 * 1024 * 1024).preview?.let { GoogleWire.previewPlace(it, id) }
     } catch (_: IOException) { null }
 
-    data class LinkResult(val place: Place, val estimated: Boolean = false, val google: Boolean = false)
+    data class LinkResult(val place: Place, val estimated: Boolean = false)
 
     private suspend fun <T> attempt(block: suspend () -> T): T? = try {
         block()
@@ -115,13 +114,11 @@ internal object PlaceLookup {
         throw cancel
     } catch (_: Exception) { null }
 
-    suspend fun resolve(context: Context?, link: String, client: PlacesClient?): LinkResult? {
+    suspend fun resolve(context: Context, link: String): LinkResult? {
         val start = MapsLinks.uri(link) ?: return null
         val parsed = MapsLinks.parse(link)
         if (parsed is MapsInput.Pin) return LinkResult(parsed.place)
-        var fromPlaces = false
-        val attempted = mutableSetOf<String>()
-        var feature: String? = null
+        val checked = mutableSetOf<String>()
         var label = ""
         val result = withContext(Dispatchers.IO) {
             MapsLinks.resolve(start) fetch@{ uri ->
@@ -129,17 +126,8 @@ internal object PlaceLookup {
                 val id = GoogleWire.featureId(uri)
                 val search = MapsLinks.parse(uri.toString()) as? MapsInput.Search
                 val name = search?.query
-                val candidate = search?.placeId ?: id?.let(GoogleWire::candidateId)
-                if (client != null && candidate != null && attempted.add(candidate)) {
-                    val details = attempt { client.details(candidate, feature = id) }
-                    if (details != null) {
-                        fromPlaces = true
-                        return@fetch MapsLinks.Response(verified = details)
-                    }
-                }
                 if (!name.isNullOrBlank()) label = name
-                if (id != null && feature != id) {
-                    feature = id
+                if (id != null && checked.add(id)) {
                     val exact = placeRecord(GoogleWire.previewUrl(id), id)
                     if (exact != null) return@fetch MapsLinks.Response(verified = exact)
                 }
@@ -165,20 +153,11 @@ internal object PlaceLookup {
                 page
             }
         }
-        if (result is MapsInput.Pin) return LinkResult(result.place, google = fromPlaces)
+        if (result is MapsInput.Pin) return LinkResult(result.place)
         val search = result as? MapsInput.Search
-        if (client != null && search?.placeId != null && search.placeId !in attempted) {
-            attempt { client.details(search.placeId) }?.let { return LinkResult(it, google = true) }
-        }
         val query = search?.query?.ifBlank { label } ?: label
         if (query.isBlank() || query.startsWith("0x") || query.contains("://") || query.startsWith("loc:")) return null
-        if (client != null) {
-            attempt { client.match(query, feature) }?.let {
-                return LinkResult(it, estimated = feature == null, google = true)
-            }
-        }
-        if (context == null) return null
-        val hits = suggestions(context, query, null, fromLink = true)
+        val hits = suggestions(context, query, null)
         return MapsLinks.namedMatch(query, hits)?.let { LinkResult(it, estimated = true) }
     }
 
@@ -197,7 +176,7 @@ internal object PlaceLookup {
         return JSONObject(text.toString())
     }
 
-    // Explicit searches only. Proximity sorting stays on the device for Photon.
+    // Never send a nearby fix or a shared link to Photon. Rank results locally.
     suspend fun osm(query: String, near: Place?) = withContext(Dispatchers.IO) {
         val features = request("https://photon.komoot.io/api/?limit=5&q=" + Uri.encode(query)) {
             it.json().getJSONArray("features")
@@ -209,7 +188,7 @@ internal object PlaceLookup {
                 val properties = item.getJSONObject("properties")
                 val address = listOf("housenumber", "street", "district", "city", "state", "country")
                     .map { properties.optString(it) }.filter(String::isNotBlank).distinct().joinToString(", ")
-                add(MapsLinks.addressResult(coords.getDouble(1), coords.getDouble(0), properties.optString("name"), address, query))
+                add(MapsLinks.addressResult(coords.getDouble(1), coords.getDouble(0), properties.optString("name"), address))
             }
         }
         rank(results, near)

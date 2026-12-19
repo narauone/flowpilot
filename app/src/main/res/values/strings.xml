@@ -1393,7 +1393,9 @@
     <string name="place_find">Find a place</string>
     <string name="place_shared">Use shared Maps link</string>
     <string name="place_hint">Place, address or Maps link</string>
-    <string name="place_privacy">Type a name for Android suggestions or paste a Maps link. Lookups may go online.</string>
+    <string name="place_privacy">Android searches as you type. If no name matches, Photon checks OpenStreetMap using your search text. Maps links may be checked with Google.</string>
+    <string name="place_address_only">Address only</string>
+    <string name="place_name_help">No place name found. Try pasting the Maps link for the named place.</string>
     <string name="place_near">Prefer nearby places</string>
     <string name="place_location_error">Location unavailable. Check location access or search by city.</string>
     <string name="place_invalid">Use a Google Maps link with a pin or place, or enter coordinates.</string>
@@ -1401,9 +1403,6 @@
     <string name="place_empty">No matches. Add a city or try another provider.</string>
     <string name="place_use">Use these coordinates</string>
     <string name="place_credit">Photon · © OpenStreetMap contributors · openstreetmap.org/copyright</string>
-    <string name="place_google">Google Maps</string>
-    <string name="place_id_help">Set up Google Places to look up this place ID.</string>
-    <string name="place_key">Places API key (optional)</string>
     <string name="place_osm">Search OpenStreetMap via Photon</string>
     <string name="place_received">Open an area entry or exit trigger and tap Use shared Maps link.</string>
     <string name="section_do_empty">Do</string>
@@ -1559,25 +1558,7 @@
     <string name="check_screen_timeout">Screen timeout</string>
     <string name="check_screen_timeout_desc">Check the current setting when the rule runs</string>
     <string name="place_estimated">Address match. Check the coordinates before choosing this place.</string>
-    <string name="places_title">Google Places</string>
-    <string name="places_setup_hint">Set up live place search</string>
-    <string name="places_saved">Key saved · Live suggestions on</string>
-    <string name="places_setup">Enable Places API (New) for live suggestions and place details. This also helps identify named Maps links.</string>
-    <string name="places_replace">New API key</string>
-    <string name="places_invalid_key">Paste a complete Google API key.</string>
-    <string name="places_store_error">Could not update the key. Unlock your phone and try again.</string>
-    <string name="places_privacy_key">Google may charge for searches. Typed text, Maps links and optional nearby coordinates go to Google. The key is encrypted on this phone and excluded from backups.</string>
-    <string name="places_console">Open Google Cloud Console</string>
-    <string name="places_restrictions">Android app restriction · Package and SHA-1</string>
-    <string name="places_remove">Remove saved key</string>
-    <string name="places_save">Save key</string>
-    <string name="places_browser_error">Could not open the browser.</string>
-    <string name="places_unreadable">Open settings to replace the unreadable key.</string>
-    <string name="places_live_hint">Type a name or paste a Maps link. Google Maps suggestions appear as you type.</string>
-    <string name="places_access_error">Check your API key, billing and Places API (New) access.</string>
-    <string name="places_quota">Google Places usage limit reached.</string>
     <string name="places_retry">Try again</string>
     <string name="places_by_name">Search by name</string>
     <string name="places_android_source">Android results</string>
-    <string name="places_back">Back to results</string>
 </resources>

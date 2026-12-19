@@ -429,7 +429,7 @@ private fun TriggerDefinitionEditor(view: Automation, onChangeType: () -> Unit, 
         geofenceLongitude = view.geofenceLongitude, onGeofenceLongitudeChange = { onUpdate(view.copy(geofenceLongitude = it)) },
         onGeofencePointChange = { lat, lon, label ->
             latestUpdate(latestView.copy(
-                geofenceName = latestView.geofenceName.ifBlank { label },
+                geofenceName = label,
                 geofenceLatitude = lat,
                 geofenceLongitude = lon,
             ))

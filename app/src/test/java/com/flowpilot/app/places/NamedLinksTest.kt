@@ -35,7 +35,7 @@ class NamedLinksTest {
         assertEquals(a, MapsLinks.namedMatch("River Hall", listOf(a)))
         val address = "42 Main Road, Central, 12345"
         val street = a.copy(label = "42", address = address)
-        assertEquals("River Hall", MapsLinks.namedMatch("River Hall, $address", listOf(street))?.label)
+        assertNull(MapsLinks.namedMatch("River Hall, $address", listOf(street)))
         assertNull(MapsLinks.namedMatch("River Hall, 43 Main Road, Central, 12345", listOf(street)))
     }
 }

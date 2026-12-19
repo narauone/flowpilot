@@ -6,8 +6,8 @@ import org.junit.Test
 
 class MapsLinksTest {
     @Test fun markerBeatsCameraAndPreservesPrecision() {
-        val url = "https://www.google.com/maps/place/City+Mall/@17.34,78.30,17z/data=!3m1!4b1!8m2!3d17.342309!4d78.3096886!16s%2Fg?entry=ttu"
-        assertEquals(MapsInput.Pin(Place(17.342309, 78.3096886, "City Mall")), MapsLinks.parse(url))
+        val url = "https://www.google.com/maps/place/City+Mall/@11.20,22.30,17z/data=!3m1!4b1!8m2!3d11.223344!4d22.3344556!16s%2Fg?entry=ttu"
+        assertEquals(MapsInput.Pin(Place(11.223344, 22.3344556, "City Mall")), MapsLinks.parse(url))
     }
 
     @Test fun pinsAndCoordinateFormsIncludeZeroAxesAndNegativeSigns() {
@@ -32,7 +32,7 @@ class MapsLinksTest {
             MapsLinks.parse("https://www.google.com/maps/search/?api=1&query=Market%20Road&query_place_id=$id"))
         assertEquals(MapsInput.Search("", id), MapsLinks.parse("https://maps.google.com/?q=place_id:$id"))
         assertEquals(MapsInput.Search("", id), MapsLinks.parse(id))
-        assertEquals(MapsInput.Search("Hyderabad"), MapsLinks.parse("Hyderabad"))
+        assertEquals(MapsInput.Search("Example Town"), MapsLinks.parse("Example Town"))
     }
 
     @Test fun rangeErrorsAndUnsetCoordinatesAreRejected() {
@@ -69,8 +69,8 @@ class MapsLinksTest {
     @Test fun uniqueResultFromPreviewAndNoCameraGuess() {
         val start = MapsLinks.uri("https://maps.app.goo.gl/short123")!!
         val metadata = """<meta property="og:title" content="Bakery &amp; Cafe · High Street">
-            <meta content="https://maps.example/static?center=1,2&amp;markers=color:red%7C17.3950694%2C78.4389318" property="og:image">"""
-        assertEquals(MapsInput.Pin(Place(17.3950694, 78.4389318, "Bakery & Cafe", "High Street")),
+            <meta content="https://maps.example/static?center=1,2&amp;markers=color:red%7C12.3456789%2C23.4567891" property="og:image">"""
+        assertEquals(MapsInput.Pin(Place(12.3456789, 23.4567891, "Bakery & Cafe", "High Street")),
             MapsLinks.resolve(start) { MapsLinks.Response(preview = metadata) })
         assertEquals(MapsInput.Invalid, MapsLinks.resolve(start) {
             MapsLinks.Response(preview = metadata.substringBefore("&amp;markers") + "\" property=\"og:image\">")
@@ -78,10 +78,32 @@ class MapsLinksTest {
     }
 
     @Test fun namedSearchAndDisplayPrecision() {
-        val point = MapsLinks.addressResult(17.3950694, 78.43893179999999, "88R5+WVG", "88R5+WVG, Road", "City Mall")
-        assertEquals("City Mall", point.label)
-        assertEquals("88R5+WVG, Road", point.address)
-        assertEquals("17.3950694, 78.4389318", point.displayCoordinates())
-        assertEquals(78.43893179999999, point.lon, 0.0)
+        val point = MapsLinks.addressResult(12.3456789, 23.45678909999999, "2345+GHJ", "2345+GHJ, Road")
+        assertEquals("", point.label)
+        assertEquals("2345+GHJ, Road", point.address)
+        assertEquals("12.3456789, 23.4567891", point.displayCoordinates())
+        assertEquals(23.45678909999999, point.lon, 0.0)
+    }
+
+    @Test fun unitNumberIsNeverPromotedToTheRequestedBusiness() {
+        val line = "Shop No 6,7,8, Example Arcade, West End"
+        val street = MapsLinks.addressResult(12.0, 23.0, "Shop No 6,7,8", line)
+        assertEquals("", street.label)
+        assertEquals(line, street.address)
+        assertEquals("", MapsLinks.providerName("Flat No. 17"))
+        assertEquals("", MapsLinks.providerName("Plot #45"))
+        assertEquals("Shop Around", MapsLinks.providerName("Shop Around"))
+        assertEquals("24 Seven Cafe", MapsLinks.providerName("24 Seven Cafe"))
+        assertEquals(emptyList<Place>(), MapsLinks.namedHits("Teal Cafe", listOf(street)))
+        assertNull(MapsLinks.namedMatch("Teal Cafe, $line", listOf(street)))
+    }
+
+    @Test fun preferTheNamedRecordWithItsOwnPointAndOriginalCase() {
+        val street = Place(13.0, 23.0, "", "North Road")
+        val cafe = Place(14.0, 24.0, "Teal Café", "North Road")
+        val other = Place(15.0, 25.0, "Blue Café", "South Road")
+        assertEquals(listOf(cafe), MapsLinks.namedHits("TEAL café", listOf(street, other, cafe)))
+        assertEquals(listOf(cafe), MapsLinks.namedHits("teal north", listOf(street, other, cafe)))
+        assertEquals(cafe, MapsLinks.namedMatch("teal café", listOf(cafe)))
     }
 }

@@ -73,16 +73,6 @@ fun SettingsScreen(
         else -> null
     }
 
-    var configurePlaces by remember { mutableStateOf(false) }
-    var placesEnabled by remember { mutableStateOf(com.flowpilot.app.places.PlacesAccess.configured(context)) }
-    if (configurePlaces) com.flowpilot.app.ui.components.PlacesSettings(
-        onDismiss = { configurePlaces = false },
-        onChanged = {
-            placesEnabled = com.flowpilot.app.places.PlacesAccess.configured(context)
-            configurePlaces = false
-        },
-    )
-
     // Backup & Restore states
     var pendingImportContent by remember { mutableStateOf<String?>(null) }
     var pendingImportRules by remember { mutableStateOf<List<Automation>>(emptyList()) }
@@ -242,13 +232,6 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 SettingRow(stringResource(R.string.settings_permissions), Icons.Default.AdminPanelSettings, null) { permissions() }
-                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
-                SettingRowWithSubtitle(
-                    label = stringResource(R.string.places_title),
-                    subtitle = stringResource(if (placesEnabled) R.string.places_saved else R.string.places_setup_hint),
-                    icon = Icons.Default.TravelExplore,
-                    onClick = { configurePlaces = true },
-                )
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
                 SettingRow(stringResource(R.string.settings_history), Icons.Default.History, null) { history() }
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
