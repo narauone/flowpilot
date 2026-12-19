@@ -263,7 +263,7 @@ fun CreateScreen(
     var showPresets by remember { mutableStateOf(false) }
 
     var triggerItems by remember { mutableStateOf(emptyList<TriggerDefinition>()) }
-    val triggerDefinitions = if (triggerItems.size > 1 ||
+    val triggerDefinitions = if (triggerItems.size > 1 || triggerItems.firstOrNull() is TriggerDefinition.DeviceState ||
         (triggerItems.firstOrNull() as? TriggerDefinition.Notification)?.let { it.notificationTitleFilter.isNotEmpty() || it.notificationMessageFilter.isNotEmpty() || it.notificationTitleMatchMode != com.flowpilot.app.data.model.NotificationMatchMode.CONTAINS || it.notificationMessageMatchMode != com.flowpilot.app.data.model.NotificationMatchMode.CONTAINS } == true ||
         (triggerItems.firstOrNull() as? TriggerDefinition.Schedule)?.intervalMinutes != null
     ) TriggerDefinitions(items = triggerItems) else null
@@ -1747,6 +1747,10 @@ private fun ConditionEditorCard(
                         Slider(value = cond.areaRadius.toFloat(), onValueChange = { onUpdate(cond.copy(areaRadius = it.toInt())) },
                             valueRange = 50f..1000f)
                         Text(cond.type.localizedDescription(), style = MaterialTheme.typography.bodySmall)
+                    } else if (cond.type.name in com.flowpilot.app.data.model.levelSettings || cond.type == ConditionType.SCREEN_TIMEOUT) {
+                        com.flowpilot.app.ui.components.DeviceValueEditor(cond.type.name, cond.stateValue) {
+                            onUpdate(cond.copy(stateValue = it))
+                        }
                     } else if (cond.type == ConditionType.LIGHT_BELOW || cond.type == ConditionType.LIGHT_ABOVE) {
                         OutlinedTextField(value = cond.lightLux.takeIf { it >= 0 }?.toString().orEmpty(),
                             onValueChange = { raw ->

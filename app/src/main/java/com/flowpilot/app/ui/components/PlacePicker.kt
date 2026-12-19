@@ -115,6 +115,7 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
     var keyText by remember { mutableStateOf("") }
     var attempt by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var estimated by remember { mutableStateOf(false) }
     var message by remember { mutableIntStateOf(0) }
 
     fun lookup(selected: Source) {
@@ -125,6 +126,7 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
     LaunchedEffect(attempt) {
         message = 0
         results = emptyList()
+        estimated = false
         busy = true
         try {
             if (link != null && input !is MapsInput.Pin && source != Source.DETAILS) {
@@ -143,7 +145,17 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
                 is MapsInput.Search -> {
                     when (source) {
                         Source.ANDROID -> {
-                            if (link != null || target.query.isBlank() || (attempt == 0 && (target.query.length < 3 || target.placeId != null))) return@LaunchedEffect
+                            if (link != null) {
+                                val match = if (target.query.isBlank()) null else MapsLinks.namedMatch(
+                                    target.query, PlaceLookup.suggestions(context, target.query, null, fromLink = true))
+                                if (match == null) message = R.string.place_link_unverified
+                                else {
+                                    estimated = true
+                                    results = listOf(match)
+                                }
+                                return@LaunchedEffect
+                            }
+                            if (target.query.isBlank() || (attempt == 0 && (target.query.length < 3 || target.placeId != null))) return@LaunchedEffect
                             delay(550)
                             results = PlaceLookup.suggestions(context, target.query, near)
                         }
@@ -151,7 +163,8 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
                         Source.DETAILS -> {
                             val apiKey = keyText.trim()
                             keyText = ""
-                            results = listOf(PlaceLookup.details(requireNotNull(target.placeId), apiKey).copy(label = target.query.substringBefore(",").take(120)))
+                            val exact = PlaceLookup.details(requireNotNull(target.placeId), apiKey)
+                            results = listOf(exact.copy(label = exact.label.ifBlank { target.query.substringBefore(",").take(120) }))
                         }
                     }
                     if (results.isEmpty()) message = R.string.place_empty
@@ -170,6 +183,7 @@ private fun PlaceResults(text: String, near: Place?, onPick: (Place) -> Unit) {
 
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     if (message != 0) Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+    if (estimated) Text(stringResource(R.string.place_estimated), style = MaterialTheme.typography.bodySmall)
     for (place in results) {
         Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
             Column(Modifier.fillMaxWidth().clickable { onPick(place) }.padding(12.dp)) {

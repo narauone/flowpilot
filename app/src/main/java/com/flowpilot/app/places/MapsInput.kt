@@ -101,7 +101,12 @@ internal object MapsLinks {
             }
         }
         val target = query ?: name.ifEmpty { path.substringAfter("/search/", "").substringBefore('/') }
-        pair.matchEntire(target)?.let { return pin(it) }
+        pair.matchEntire(target)?.let {
+            val label = name.takeUnless(pair::matches).orEmpty().ifBlank {
+                target.substringAfter('(', "").substringBeforeLast(')').trim()
+            }
+            return pin(it, label.take(160))
+        }
         val text = target.takeUnless { it.startsWith("place_id:") || it.startsWith("@") }.orEmpty()
         return when {
             id != null -> MapsInput.Search(text.take(256), id)
@@ -115,22 +120,51 @@ internal object MapsLinks {
     fun expand(short: MapsInput.Short, redirect: (URI) -> String?): MapsInput =
         resolve(short.uri) { Response(location = redirect(it)) }
 
+    /** Never take the first of multiple geocoder hits or substitute a street for a venue. */
+    fun namedMatch(query: String, suggestions: List<Place>): Place? {
+        val single = suggestions.distinctBy { it.lat to it.lon }.singleOrNull()?.takeIf(Place::valid) ?: return null
+        val label = query.substringBefore(",").trim()
+        if (label.isBlank() || !label.any(Char::isLetter) || label.startsWith("0x") || label.contains("://")) return null
+        val matches = single.label.equals(label, true) || single.address.substringBefore(",").trim().equals(label, true)
+        if (!matches && !single.address.equals(query, true)) return null
+        return single.copy(label = label.take(160))
+    }
+
     fun resolve(start: URI, fetch: (URI) -> Response): MapsInput {
         var current = uri(start.toString()) ?: return MapsInput.Invalid
         var fallback: MapsInput = MapsInput.Invalid
+        var hint = ""
         val seen = mutableSetOf<URI>()
         repeat(5) {
             if (!seen.add(current)) return MapsInput.Invalid
             val parsed = parse(current.toString())
-            if (parsed is MapsInput.Pin) return parsed
+            if (parsed is MapsInput.Pin) return parsed.copy(place = parsed.place.let { it.copy(label = it.label.ifBlank { hint }) })
+            if (parsed is MapsInput.Search && parsed.query.isNotBlank() &&
+                !current.path.startsWith("/maps/dir/") && !current.path.startsWith("/maps/search/") &&
+                !parsed.query.startsWith("0x") && !parsed.query.startsWith("loc:")) {
+                hint = parsed.query
+                fallback = parsed
+            }
             if (parsed is MapsInput.Search && parsed.placeId != null) fallback = parsed
-            val response = fetch(current)
-            response.preview?.let { return MapPreview.parse(it) ?: fallback }
+            val response = try { fetch(current) } catch (err: java.io.IOException) {
+                if (fallback is MapsInput.Search) return fallback
+                throw err
+            }
+            response.preview?.let { html ->
+                val preview = MapPreview.parse(html, hint)
+                if (preview is MapsInput.Search && hint.isEmpty() &&
+                    (parsed is MapsInput.Short || current.path.contains("/@"))) return MapsInput.Invalid
+                return when {
+                    preview is MapsInput.Pin -> preview
+                    fallback is MapsInput.Search && (fallback as MapsInput.Search).placeId != null -> fallback
+                    else -> preview ?: fallback
+                }
+            }
             val target = response.location ?: return fallback
-            val next = runCatching { current.resolve(target) }.getOrNull() ?: return MapsInput.Invalid
+            val next = runCatching { current.resolve(target.trim().replace(" ", "%20")) }.getOrNull() ?: return MapsInput.Invalid
             current = uri(next.toString()) ?: return MapsInput.Invalid
             val result = parse(current.toString())
-            if (result is MapsInput.Pin) return result
+            if (result is MapsInput.Pin) return result.copy(place = result.place.let { it.copy(label = it.label.ifBlank { hint }) })
         }
         return MapsInput.Invalid
     }

@@ -372,6 +372,8 @@ class AutomationEngine(
 ) {
 
     private val appContext = context.applicationContext
+    private val deviceReader = DeviceSettingsReader(appContext)
+    private val deviceTransitions = DeviceTransitions()
     private val radioTracker = WifiRadioTracker(appContext)
     private val repository = AutomationRepository(appContext)
     private val dispatcher = ActionDispatcher.get(appContext)
@@ -468,6 +470,7 @@ class AutomationEngine(
                             pollStep("screen") { pollScreenEvents(liveState) },
                             pollStep("shake") { pollShakeEvents(liveState) },
                             pollStep("light") { pollLightTransitions(liveState) },
+                            pollStep("deviceSettings") { pollSettings(liveState) },
                             pollStep("wifiRadio") { pollRadio(liveState) },
                             pollStep("wifi") { pollWifiTransitions(liveState) },
                             pollStep("bluetooth") { pollBluetoothTransitions(liveState) },
@@ -508,6 +511,8 @@ class AutomationEngine(
     }
 
     private fun stopTrackers(teardownGeofences: Boolean = false) {
+        deviceReader.watch(emptySet())
+        deviceTransitions.reset()
         listOf<() -> Unit>(
             chargerTracker::stop, batteryTracker::stop, screenTracker::stop,
             radioTracker::stop, wifiTracker::stop, bluetoothTracker::stop, headsetTracker::stop, callTracker::stop,
@@ -537,6 +542,7 @@ class AutomationEngine(
         if (demand.needs(TriggerEvent.WIFI_ENABLED, TriggerEvent.WIFI_DISABLED)) radioTracker.start() else radioTracker.stop()
         if (demand.needsWifi) wifiTracker.start() else wifiTracker.stop()
         conditionDemand = ConditionStateDemand.from(rules)
+        deviceReader.watch(conditionDemand.settings)
         if (demand.needs(TriggerEvent.BLUETOOTH_CONNECTED, TriggerEvent.BLUETOOTH_DISCONNECTED) || demand.needsBluetoothCondition) bluetoothTracker.start() else bluetoothTracker.stop()
         if (demand.needsHeadset) headsetTracker.start() else headsetTracker.stop()
         if (conditionDemand.calls || demand.needs(TriggerEvent.CALL_RINGING, TriggerEvent.CALL_ANSWERED, TriggerEvent.CALL_OUTGOING, TriggerEvent.CALL_ENDED)) callTracker.start() else callTracker.stop()
@@ -561,6 +567,7 @@ class AutomationEngine(
         val connectedWifi = wifiTracker.getCurrentConnectedSsid()
 
         val base = LiveSystemState(
+            settings = if (conditionDemand.settings.isEmpty()) emptyMap() else deviceReader.read(conditionDemand.settings),
             batteryPercent = batteryPercent,
             isChargerConnected = isChargerConnected,
             isScreenOn = isScreenOn,
@@ -770,6 +777,17 @@ class AutomationEngine(
                     eventContext = EventTemplateContext.screen(event, effectiveState),
                 )
             }
+        }
+    }
+
+    private suspend fun pollSettings(liveState: LiveSystemState) {
+        if (!conditionDemand.hasSettingTriggers) {
+            deviceTransitions.reset()
+            return
+        }
+        val matches = deviceTransitions.update(repository.automations.first().triggerViews(), liveState)
+        if (matches.isNotEmpty()) {
+            executeAll(matches, liveState = liveState, eventContext = EventTemplateContext.live(liveState))
         }
     }
 

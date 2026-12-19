@@ -20,7 +20,7 @@ import org.json.JSONObject
 
 internal object PlaceLookup {
     @Suppress("DEPRECATION")
-    suspend fun suggestions(context: Context, query: String, near: Place?): List<Place> =
+    suspend fun suggestions(context: Context, query: String, near: Place?, fromLink: Boolean = false): List<Place> =
         withContext(Dispatchers.IO) {
             if (!Geocoder.isPresent()) throw IOException()
             val geocoder = Geocoder(context)
@@ -49,7 +49,8 @@ internal object PlaceLookup {
                 nearby.ifEmpty { find(null) }
             }
             val places = addresses.filter { it.hasLatitude() && it.hasLongitude() }.map {
-                MapsLinks.addressResult(it.latitude, it.longitude, it.featureName, it.getAddressLine(0), query)
+                MapsLinks.addressResult(it.latitude, it.longitude, it.featureName, it.getAddressLine(0),
+                    if (fromLink) "" else query)
             }
             rank(places, near)
         }
@@ -83,18 +84,19 @@ internal object PlaceLookup {
         MapsLinks.resolve(start) { uri ->
             ensureActive()
             request(uri.toASCIIString()) { connection ->
+                connection.setRequestProperty("Accept", "text/html,application/xhtml+xml")
+                connection.setRequestProperty("Accept-Language", java.util.Locale.getDefault().toLanguageTag())
                 when (connection.responseCode) {
                     301, 302, 303, 307, 308 -> MapsLinks.Response(location = connection.getHeaderField("Location"))
                     200 -> {
                         val head = connection.inputStream.bufferedReader().use { reader ->
                             val data = StringBuilder()
                             val buffer = CharArray(4096)
-                            while (data.length < 128 * 1024) {
+                            while (data.length < 512 * 1024) {
                                 ensureActive()
                                 val length = reader.read(buffer)
                                 if (length < 0) break
                                 data.append(buffer, 0, length)
-                                if (data.indexOf("</head>", (data.length - length - 8).coerceAtLeast(0)) >= 0) break
                             }
                             data.toString()
                         }
@@ -143,9 +145,11 @@ internal object PlaceLookup {
     suspend fun details(id: String, key: String) = withContext(Dispatchers.IO) {
         request("https://places.googleapis.com/v1/places/" + Uri.encode(id)) {
             it.setRequestProperty("X-Goog-Api-Key", key)
-            it.setRequestProperty("X-Goog-FieldMask", "location")
-            val point = it.json().getJSONObject("location")
-            Place(point.getDouble("latitude"), point.getDouble("longitude")).also { p ->
+            it.setRequestProperty("X-Goog-FieldMask", "displayName,formattedAddress,location")
+            val fields = it.json()
+            val point = fields.getJSONObject("location")
+            Place(point.getDouble("latitude"), point.getDouble("longitude"),
+                fields.optJSONObject("displayName")?.optString("text").orEmpty(), fields.optString("formattedAddress")).also { p ->
                 if (!p.valid()) throw IOException()
             }
         }

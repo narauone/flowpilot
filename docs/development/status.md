@@ -179,3 +179,7 @@ See `docs/development/roadmap.md` for exact device smoke-test scenarios.
 ### Import validation
 
 Normal imports remain disabled and encrypted restores preserve enabled states. Both import strategies generate new IDs. Dynamic speech rules keep their template and synthesize on first play; legacy rules copy verified device-local audio when available, and missing legacy audio is cleared and reported without blocking the import. Validation rejects invalid inputs before mutation; limits are 8 MiB document, 3 MiB encrypted plaintext, 1,000 rules, 100 actions/conditions/delays per rule, 32 condition-tree leaves and 4 group nesting levels, and 64 Ki UTF-16 units per string. Empty condition groups are rejected on import.
+
+## Device-state parity and place import
+
+Enabled rules request only their watched settings. The first valid sample seeds each trigger. A missing reading clears the previous sample. Hotspot on Android 16+ observes tethered Wi-Fi interfaces, independent of client Wi-Fi. New triggers keep independent targets in typed definitions. Maps accepts selected markers and can offer one explicitly labelled Android address match. Physical device testing is pending.

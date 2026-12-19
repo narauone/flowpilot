@@ -48,6 +48,7 @@ import com.flowpilot.app.engine.nextIntervalOccurrence
 import com.flowpilot.app.ui.util.formatIntervalScheduleSummary
 import com.flowpilot.app.ui.util.formatNextIntervalRun
 import com.flowpilot.app.ui.util.localizedLabel
+import com.flowpilot.app.ui.util.localizedDescription
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -59,8 +60,36 @@ fun triggerIcon(event: TriggerEvent): ImageVector = when (event) {
     TriggerEvent.BATTERY_BELOW, TriggerEvent.BATTERY_ABOVE -> Icons.Default.BatteryAlert
     TriggerEvent.SCREEN_ON, TriggerEvent.SCREEN_OFF -> Icons.Default.StayCurrentPortrait
     TriggerEvent.TIME_SCHEDULE -> Icons.Default.Schedule
-    TriggerEvent.WIFI_ENABLED -> Icons.Default.WifiTethering
-    TriggerEvent.WIFI_DISABLED -> Icons.Default.WifiTetheringOff
+    TriggerEvent.HOTSPOT_ON -> Icons.Default.WifiTethering
+    TriggerEvent.HOTSPOT_OFF -> Icons.Default.WifiTetheringOff
+    TriggerEvent.BLUETOOTH_ON -> Icons.Default.Bluetooth
+    TriggerEvent.BLUETOOTH_OFF -> Icons.Default.BluetoothDisabled
+    TriggerEvent.NFC_ON -> Icons.Default.Nfc
+    TriggerEvent.NFC_OFF -> Icons.Default.Contactless
+    TriggerEvent.BATTERY_SAVER_ON -> Icons.Default.BatterySaver
+    TriggerEvent.BATTERY_SAVER_OFF -> Icons.Default.BatteryFull
+    TriggerEvent.DARK_THEME_ON -> Icons.Default.DarkMode
+    TriggerEvent.DARK_THEME_OFF -> Icons.Default.LightMode
+    TriggerEvent.AUTO_ROTATE_ON -> Icons.Default.ScreenRotation
+    TriggerEvent.AUTO_ROTATE_OFF -> Icons.Default.ScreenLockRotation
+    TriggerEvent.AUTO_BRIGHTNESS_ON -> Icons.Default.BrightnessAuto
+    TriggerEvent.AUTO_BRIGHTNESS_OFF -> Icons.Default.BrightnessMedium
+    TriggerEvent.TORCH_ON -> Icons.Default.FlashlightOn
+    TriggerEvent.TORCH_OFF -> Icons.Default.FlashlightOff
+    TriggerEvent.AIRPLANE_MODE_ON -> Icons.Default.AirplanemodeActive
+    TriggerEvent.AIRPLANE_MODE_OFF -> Icons.Default.AirplanemodeInactive
+    TriggerEvent.MOBILE_DATA_ON -> Icons.Default.DataUsage
+    TriggerEvent.MOBILE_DATA_OFF -> Icons.Default.DataSaverOff
+    TriggerEvent.LOCATION_ON -> Icons.Default.LocationOn
+    TriggerEvent.LOCATION_OFF -> Icons.Default.LocationOff
+    TriggerEvent.DEVICE_LOCKED -> Icons.Default.Lock
+    TriggerEvent.MEDIA_VOLUME -> Icons.Default.VolumeUp
+    TriggerEvent.NOTIFICATION_VOLUME -> Icons.Default.NotificationsActive
+    TriggerEvent.ALARM_VOLUME -> Icons.Default.Alarm
+    TriggerEvent.SCREEN_BRIGHTNESS -> Icons.Default.Brightness6
+    TriggerEvent.SCREEN_TIMEOUT -> Icons.Default.Timer
+    TriggerEvent.WIFI_ENABLED -> Icons.Default.SignalWifi4Bar
+    TriggerEvent.WIFI_DISABLED -> Icons.Default.SignalWifiOff
     TriggerEvent.WIFI_CONNECTED -> Icons.Default.Wifi
     TriggerEvent.WIFI_DISCONNECTED -> Icons.Default.WifiOff
     TriggerEvent.BLUETOOTH_CONNECTED, TriggerEvent.BLUETOOTH_DISCONNECTED -> Icons.Default.Bluetooth
@@ -100,6 +129,34 @@ fun triggerAccent(event: TriggerEvent): Color = when (event) {
     TriggerEvent.SCREEN_ON -> Color(0xFF4DD0E1)
     TriggerEvent.SCREEN_OFF -> Color(0xFF80CBC4)
     TriggerEvent.TIME_SCHEDULE -> Color(0xFFCE93D8)
+    TriggerEvent.HOTSPOT_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.HOTSPOT_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.BLUETOOTH_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.BLUETOOTH_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.NFC_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.NFC_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.BATTERY_SAVER_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.BATTERY_SAVER_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.DARK_THEME_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.DARK_THEME_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.AUTO_ROTATE_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.AUTO_ROTATE_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.AUTO_BRIGHTNESS_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.AUTO_BRIGHTNESS_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.TORCH_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.TORCH_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.AIRPLANE_MODE_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.AIRPLANE_MODE_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.MOBILE_DATA_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.MOBILE_DATA_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.LOCATION_ON -> Color(0xFF4DB6AC)
+    TriggerEvent.LOCATION_OFF -> Color(0xFF90A4AE)
+    TriggerEvent.DEVICE_LOCKED -> Color(0xFF4DB6AC)
+    TriggerEvent.MEDIA_VOLUME -> Color(0xFF4DB6AC)
+    TriggerEvent.NOTIFICATION_VOLUME -> Color(0xFF4DB6AC)
+    TriggerEvent.ALARM_VOLUME -> Color(0xFF4DB6AC)
+    TriggerEvent.SCREEN_BRIGHTNESS -> Color(0xFF4DB6AC)
+    TriggerEvent.SCREEN_TIMEOUT -> Color(0xFF4DB6AC)
     TriggerEvent.WIFI_ENABLED -> Color(0xFF4DB6AC)
     TriggerEvent.WIFI_DISABLED -> Color(0xFF90A4AE)
     TriggerEvent.WIFI_CONNECTED -> Color(0xFF4FC3F7)
@@ -135,6 +192,9 @@ fun triggerAccent(event: TriggerEvent): Color = when (event) {
 fun TriggerCardItem(
     event: TriggerEvent,
     onChangeTrigger: () -> Unit,
+    onRemove: (() -> Unit)? = null,
+    stateValue: Int = 50,
+    onStateValue: (Int) -> Unit = {},
     // App
     pkg: String = "",
     appName: String = "",
@@ -300,6 +360,34 @@ fun TriggerCardItem(
                         TriggerEvent.BATTERY_BELOW, TriggerEvent.BATTERY_ABOVE -> stringResource(R.string.detail_threshold_battery, batteryLevel)
                         TriggerEvent.CHARGER_CONNECTED -> stringResource(R.string.trigger_charger_connected_desc)
                         TriggerEvent.CHARGER_DISCONNECTED -> stringResource(R.string.trigger_charger_disconnected_desc)
+                        TriggerEvent.HOTSPOT_ON,
+                        TriggerEvent.HOTSPOT_OFF,
+                        TriggerEvent.BLUETOOTH_ON,
+                        TriggerEvent.BLUETOOTH_OFF,
+                        TriggerEvent.NFC_ON,
+                        TriggerEvent.NFC_OFF,
+                        TriggerEvent.BATTERY_SAVER_ON,
+                        TriggerEvent.BATTERY_SAVER_OFF,
+                        TriggerEvent.DARK_THEME_ON,
+                        TriggerEvent.DARK_THEME_OFF,
+                        TriggerEvent.AUTO_ROTATE_ON,
+                        TriggerEvent.AUTO_ROTATE_OFF,
+                        TriggerEvent.AUTO_BRIGHTNESS_ON,
+                        TriggerEvent.AUTO_BRIGHTNESS_OFF,
+                        TriggerEvent.TORCH_ON,
+                        TriggerEvent.TORCH_OFF,
+                        TriggerEvent.AIRPLANE_MODE_ON,
+                        TriggerEvent.AIRPLANE_MODE_OFF,
+                        TriggerEvent.MOBILE_DATA_ON,
+                        TriggerEvent.MOBILE_DATA_OFF,
+                        TriggerEvent.LOCATION_ON,
+                        TriggerEvent.LOCATION_OFF,
+                        TriggerEvent.DEVICE_LOCKED,
+                        TriggerEvent.MEDIA_VOLUME,
+                        TriggerEvent.NOTIFICATION_VOLUME,
+                        TriggerEvent.ALARM_VOLUME,
+                        TriggerEvent.SCREEN_BRIGHTNESS,
+                        TriggerEvent.SCREEN_TIMEOUT -> event.localizedDescription()
                         TriggerEvent.WIFI_ENABLED -> stringResource(R.string.trigger_wifi_enabled_desc)
                         TriggerEvent.WIFI_DISABLED -> stringResource(R.string.trigger_wifi_disabled_desc)
                         TriggerEvent.HEADSET_CONNECTED -> stringResource(R.string.trigger_headset_connected_desc)
@@ -356,6 +444,12 @@ fun TriggerCardItem(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (onRemove != null) {
+                    IconButton(onClick = onRemove) {
+                        Icon(Icons.Default.DeleteOutline, stringResource(R.string.trigger_remove),
+                            tint = MaterialTheme.colorScheme.error)
+                    }
+                }
                 Icon(
                     Icons.Default.ChevronRight,
                     contentDescription = stringResource(R.string.choose_trigger),
@@ -363,6 +457,7 @@ fun TriggerCardItem(
                 )
             }
 
+            DeviceValueEditor(event.name, stateValue, onStateValue)
             // Embedded specific controls if needed
             when (event) {
                 TriggerEvent.APP_OPENED, TriggerEvent.APP_CLOSED -> {

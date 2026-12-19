@@ -68,8 +68,10 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
             pickingType = false
         }) { pickingType = false }
         val target = remember { BringIntoViewRequester() }
-        OutlinedButton(onClick = { pickingType = true }, modifier = Modifier.bringIntoViewRequester(target)) {
+        OutlinedButton(onClick = { pickingType = true }, modifier = Modifier.fillMaxWidth().bringIntoViewRequester(target),
+            shape = RoundedCornerShape(16.dp)) {
             Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.trigger_add))
         }
         if (validationRequest > 0) {
@@ -127,16 +129,15 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
                 )
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-        OutlinedButton(enabled = items.size < TriggerDefinitions.MAX_TRIGGERS,
-            onClick = { adding = true; pickingType = true }) {
-            Icon(Icons.Default.Add, null); Text(stringResource(R.string.trigger_add))
-        }
-            if (items.size == 1) {
-                IconButton(onClick = { pendingRemoval = 0 }) {
-                    Icon(Icons.Default.Delete, stringResource(R.string.trigger_remove))
-                }
-            }
+        OutlinedButton(
+            enabled = items.size < TriggerDefinitions.MAX_TRIGGERS,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            onClick = { adding = true; pickingType = true },
+        ) {
+            Icon(Icons.Default.Add, null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.trigger_add))
         }
         if (showValidation && !items[index].isValidTriggerDefinition()) {
             val message = when (items[index].event) {
@@ -177,7 +178,8 @@ fun TriggerListEditor(items: List<TriggerDefinition>, validationRequest: Int = 0
                     Modifier.border(1.dp, MaterialTheme.colorScheme.error, RoundedCornerShape(16.dp)).padding(4.dp)
                 } else Modifier,
             ) {
-                TriggerDefinitionEditor(view, onChangeType = { adding = false; pickingType = true }, onUpdate = ::update)
+                TriggerDefinitionEditor(view, onChangeType = { adding = false; pickingType = true }, onUpdate = ::update,
+                    onRemove = if (items.size == 1) ({ pendingRemoval = 0 }) else null)
             }
         }
     }
@@ -340,7 +342,7 @@ private fun TriggerSummaryAction(
 private enum class ScheduleTimeTarget { FIXED, WINDOW_START, WINDOW_END }
 
 @Composable
-private fun TriggerDefinitionEditor(view: Automation, onChangeType: () -> Unit, onUpdate: (Automation) -> Unit) {
+private fun TriggerDefinitionEditor(view: Automation, onChangeType: () -> Unit, onUpdate: (Automation) -> Unit, onRemove: (() -> Unit)?) {
     val context = LocalContext.current
     var appPicker by remember { mutableStateOf(false) }
     var notificationPicker by remember { mutableStateOf(false) }
@@ -389,7 +391,8 @@ private fun TriggerDefinitionEditor(view: Automation, onChangeType: () -> Unit, 
         }
     }
     TriggerCardItem(
-        event = view.triggerEvent, onChangeTrigger = onChangeType,
+        event = view.triggerEvent, onChangeTrigger = onChangeType, onRemove = onRemove,
+        stateValue = view.stateValue, onStateValue = { onUpdate(view.copy(stateValue = it)) },
         pkg = view.appPackage, appName = view.appName, onOpenAppPicker = { appPicker = true },
         scheduledMinute = view.scheduledMinute, scheduledDays = view.scheduledDays,
         onOpenTimePicker = { activeTimePicker = ScheduleTimeTarget.FIXED }, onDaysChange = { onUpdate(view.copy(scheduledDays = it)) },

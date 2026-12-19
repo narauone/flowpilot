@@ -50,6 +50,7 @@ internal object ImportValidator {
     }
 
     private fun validateCondition(condition: RuleCondition) {
+        require(com.flowpilot.app.data.model.validStateTarget(condition.type.name, condition.stateValue))
         when (condition.type) {
             com.flowpilot.app.data.model.ConditionType.BATTERY_BELOW,
             com.flowpilot.app.data.model.ConditionType.BATTERY_ABOVE ->

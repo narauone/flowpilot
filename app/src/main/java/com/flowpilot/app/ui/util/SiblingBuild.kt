@@ -12,7 +12,8 @@ object SiblingBuild {
     private const val DEBUG_SUFFIX = ".debug"
 
     fun siblingPackageName(ownPackage: String): String =
-        if (ownPackage.endsWith(DEBUG_SUFFIX)) ownPackage.removeSuffix(DEBUG_SUFFIX) else ownPackage + DEBUG_SUFFIX
+        if (ownPackage.startsWith("com.flowpilot.app.debug.")) "com.flowpilot.app"
+        else if (ownPackage.endsWith(DEBUG_SUFFIX)) ownPackage.removeSuffix(DEBUG_SUFFIX) else ownPackage + DEBUG_SUFFIX
 
     fun isInstalled(context: Context): Boolean = try {
         context.packageManager.getPackageInfo(siblingPackageName(context.packageName), 0)

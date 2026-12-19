@@ -171,6 +171,8 @@ Bir kural en fazla beş bağımsız tetikleyiciyi VEYA mantığıyla birleştire
 - 💡 **Ekran & Durum:** Ekranın açılması / kapanması, kilit ekranının açılması.
 - ⏰ **Zaman & Takvim:** Günlük, hafta içi, hafta sonu veya özel seçili gün ve saatlerde zamanlanmış tetikleme ya da isteğe bağlı saat aralığıyla her N dakikada/saatte bir tekrar.
 - 📶 **Bağlantılar:** Wi-Fi ağına bağlanma / ayrılma (tüm ağlar veya belirli SSID), Bluetooth cihazına bağlanma / ayrılma.
+  - **Cihaz durumları** tetikleyici veya koşul olabilir. Erişim noktası takibi Android 16 ve üzerindeki Wi-Fi paylaşımını izler. Değiştirmek için Shizuku gerekir. Ses ve parlaklık için desteklenen basamaklar kullanılır. Başlangıçta mevcut durum tetiklenmez.
+  - **Adlandırılmış Haritalar bağlantıları** yer işaretini, yapılandırılmış konum bilgisini veya tek Android adres eşleşmesini kullanır. Kaydetmeden önce adres eşleşmesini kontrol edin.
   - **Wi-Fi açıldı/kapatıldı** bir ağa bağlanılmasa bile çalışır. Yeni otomasyonlarda tetikleyici ve eylem seçin veya hazır bir senaryo kullanın. Koşullarda eşleşen tetikleyici durumları gizlenir. Alan koşulları yakın zamanda alınmış hassas konum gerektirir.
 - 🎧 **Kulaklık:** Kablolu, USB ve Bluetooth ses çıkışları için kulaklık bağlandı / çıkarıldı. İlk kulaklık çıkışı göründüğünde ve sonuncusu kaldırıldığında tetiklenir (ek cihazlar ve dahili hoparlör yok sayılır); izin gerekmez ve açılışta eski durum tekrar işlenmez.
 - 🔄 **Sensörler & Hareket:**

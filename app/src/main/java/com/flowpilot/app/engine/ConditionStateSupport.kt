@@ -17,6 +17,8 @@ import com.flowpilot.app.data.model.Automation
 import com.flowpilot.app.data.model.ConditionType
 import com.flowpilot.app.data.model.RingerModeCondition
 import com.flowpilot.app.data.model.flattenConditions
+import com.flowpilot.app.data.model.deviceEvents
+import com.flowpilot.app.data.model.normalizedTriggers
 
 /**
  * Which on-demand [LiveSystemState] fields the enabled rules' conditions need.
@@ -40,13 +42,28 @@ data class ConditionStateDemand(
     val area: Boolean = false,
     val calls: Boolean = false,
     val media: Boolean = false,
+    val settings: Set<String> = emptySet(),
+    val hasSettingTriggers: Boolean = false,
 ) {
     companion object {
+        private val settingTypes = deviceEvents.map { it.name }.toSet() - setOf(
+            "MOBILE_DATA_ON", "MOBILE_DATA_OFF", "AIRPLANE_MODE_ON", "AIRPLANE_MODE_OFF",
+            "LOCATION_ON", "LOCATION_OFF", "DEVICE_LOCKED",
+        )
         fun from(rules: List<Automation>): ConditionStateDemand {
             val types = rules.filter { it.enabled }
                 .flatMap { it.conditionTree?.flattenConditions() ?: it.conditions }
                 .mapTo(mutableSetOf()) { it.type }
+            val watched = rules.asSequence().filter { it.enabled }.flatMap { it.normalizedTriggers() }
+                .map { it.event }.filter { it in deviceEvents }.toSet()
+            watched.forEach { types.add(ConditionType.valueOf(it.name)) }
+            val settings = types.mapNotNullTo(mutableSetOf()) { type ->
+                val name = type.name
+                if (name !in settingTypes) null else name.removeSuffix("_ON").removeSuffix("_OFF")
+            }
             return ConditionStateDemand(
+                settings = settings,
+                hasSettingTriggers = watched.isNotEmpty(),
                 lock = ConditionType.DEVICE_UNLOCKED in types || ConditionType.DEVICE_LOCKED in types,
                 area = ConditionType.INSIDE_AREA in types || ConditionType.OUTSIDE_AREA in types,
                 light = ConditionType.LIGHT_BELOW in types || ConditionType.LIGHT_ABOVE in types,
@@ -172,10 +189,11 @@ class ConditionStateReader(context: Context) {
                     ?.let { ConditionStateDecoders.ringerModeOf(it.ringerMode) }
             } else null,
             isAirplaneModeOn = if (demand.airplane) safe {
-                Settings.Global.getInt(appContext.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
+                Settings.Global.getInt(appContext.contentResolver, Settings.Global.AIRPLANE_MODE_ON) == 1
             } else null,
             isMobileDataOn = if (demand.mobileData) safe {
-                Settings.Global.getInt(appContext.contentResolver, "mobile_data", 1) == 1
+                safe { appContext.getSystemService(android.telephony.TelephonyManager::class.java)?.isDataEnabled }
+                    ?: (Settings.Global.getInt(appContext.contentResolver, "mobile_data") == 1)
             } else null,
             isWifiEnabled = if (demand.wifiEnabled) safe {
                 stableWifiState((appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.wifiState)

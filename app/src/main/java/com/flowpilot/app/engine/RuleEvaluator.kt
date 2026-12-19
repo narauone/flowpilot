@@ -49,6 +49,7 @@ data class LiveSystemState(
     val orientation: FlipOrientation? = null,
     val phoneState: Int? = null,
     val playback: Boolean? = null,
+    val settings: Map<String, SettingReading> = emptyMap(),
     val recentFix: Lazy<Pair<Double, Double>?>? = null,
 )
 
@@ -148,6 +149,27 @@ object RuleEvaluator {
         } == true
         ConditionType.HEADSET_DISCONNECTED -> state.isHeadsetConnected == false
         ConditionType.DND_OFF -> state.isDndOn == false
+        ConditionType.HOTSPOT_ON,
+        ConditionType.HOTSPOT_OFF,
+        ConditionType.BLUETOOTH_ON,
+        ConditionType.BLUETOOTH_OFF,
+        ConditionType.NFC_ON,
+        ConditionType.NFC_OFF,
+        ConditionType.BATTERY_SAVER_ON,
+        ConditionType.BATTERY_SAVER_OFF,
+        ConditionType.DARK_THEME_ON,
+        ConditionType.DARK_THEME_OFF,
+        ConditionType.AUTO_ROTATE_ON,
+        ConditionType.AUTO_ROTATE_OFF,
+        ConditionType.AUTO_BRIGHTNESS_ON,
+        ConditionType.AUTO_BRIGHTNESS_OFF,
+        ConditionType.TORCH_ON,
+        ConditionType.TORCH_OFF,
+        ConditionType.MEDIA_VOLUME,
+        ConditionType.NOTIFICATION_VOLUME,
+        ConditionType.ALARM_VOLUME,
+        ConditionType.SCREEN_BRIGHTNESS,
+        ConditionType.SCREEN_TIMEOUT -> state.matchesDeviceSetting(condition.type, condition.stateValue) == true
         ConditionType.WIFI_DISABLED -> state.isWifiEnabled == false
         ConditionType.MOBILE_DATA_OFF -> state.isMobileDataOn == false
         ConditionType.AIRPLANE_MODE_OFF -> state.isAirplaneModeOn == false
