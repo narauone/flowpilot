@@ -276,7 +276,7 @@ fun Automation.withTrigger(definition: TriggerDefinition): Automation = when (de
     TriggerDefinition.ScreenOff -> copy(triggerEvent = definition.event, triggerDefinitions = null)
     is TriggerDefinition.Schedule -> copy(triggerEvent = definition.event, triggerDefinitions = null, scheduledMinute = definition.scheduledMinute, scheduledDays = definition.scheduledDays, intervalMinutes = definition.intervalMinutes, windowStartMinute = definition.windowStartMinute, windowEndMinute = definition.windowEndMinute)
     TriggerDefinition.WifiEnabled, TriggerDefinition.WifiDisabled ->
-        copy(triggerEvent = definition.event, triggerDefinitions = null, wifiSsid = "")
+        copy(triggerEvent = definition.event, triggerDefinitions = null)
     is TriggerDefinition.WifiConnected -> copy(triggerEvent = definition.event, triggerDefinitions = null, wifiSsid = definition.wifiSsid)
     is TriggerDefinition.WifiDisconnected -> copy(triggerEvent = definition.event, triggerDefinitions = null, wifiSsid = definition.wifiSsid)
     is TriggerDefinition.BluetoothConnected -> copy(triggerEvent = definition.event, triggerDefinitions = null, bluetoothDeviceAddress = definition.bluetoothDeviceAddress, bluetoothDeviceName = definition.bluetoothDeviceName)
