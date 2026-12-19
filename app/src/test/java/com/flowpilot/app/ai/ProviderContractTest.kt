@@ -8,7 +8,7 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ProviderContractTest {
-    private class Fixture(url: URL, val response: String, val status: Int = 200) : HttpURLConnection(url) {
+    internal class Fixture(url: URL, val response: String, val status: Int = 200) : HttpURLConnection(url) {
         val posted = ByteArrayOutputStream()
         var closed = false
         override fun getResponseCode() = status

@@ -28,7 +28,7 @@ internal object Planner {
     private val actions = ActionType.entries.filterNot { it.name in setOf("SET_VARIABLE", "SET_RULE_ENABLED") }
     private val locked = setOf("id", "createdAt", "lastTriggeredAt", "executionRevision", "executionLeaseToken",
         "executionLeaseExpiresAt", "triggerEvent", "triggerDefinitions", "action", "enabled", "ttsAudioFileName",
-        "webhookHeaders", "webhookBody", "webhookUrl", "jsonCommandSource", "calendarAccountName",
+        "phoneNumber", "smsRecipient", "webhookHeaders", "webhookBody", "webhookUrl", "jsonCommandSource", "calendarAccountName",
         "calendarAccountType", "calendarName", "soundUri", "soundName", "ttsVoiceName")
     fun fields(rule: Automation) = json.encodeToJsonElement(Automation.serializer(), rule).jsonObject
     private val samples by lazy {
@@ -66,7 +66,7 @@ internal object Planner {
         Nested alternative: "conditionTree":{"type":"group","combinator":"OR","negate":false,"children":[{"type":"leaf","condition":{"type":"BATTERY_BELOW","batteryLevel":20}},{"type":"leaf","condition":{"type":"WIFI_DISABLED"}}]}. Depth 4, 32 leaves.
         Actions grouped by capability requirements:
         $commands
-        Allowed rule keys: $keys. Action delays are seconds 0–300 parallel to actions. Cooldown 0–1440 minutes. Percent levels 0–100. Minutes from midnight, days 1–7 ISO. Hotspot needs Android 16+. Check engine status, trigger, conditions, cooldown, permissions and recent error codes to troubleshoot. Webhook credentials, JSON commands, sound files and calendar accounts must be entered locally. SET_VARIABLE and SET_RULE_ENABLED are JSON-only.
+        Allowed rule keys: $keys. Action delays are seconds 0–300 parallel to actions. Cooldown 0–1440 minutes. Percent levels 0–100. Minutes from midnight, days 1–7 ISO. Hotspot needs Android 16+. Check engine status, trigger, conditions, cooldown, permissions and recent error codes to troubleshoot. Phone numbers, SMS recipients, webhook credentials, JSON commands, sound files and calendar accounts must be entered locally. SET_VARIABLE and SET_RULE_ENABLED are JSON-only.
         If a local Maps point is attached, omit coordinates for geofences. The app inserts the point. Preserve omitted fields. Do not replace a trigger or condition list for unrelated changes.
         """.trimIndent()
     }

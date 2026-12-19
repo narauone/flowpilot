@@ -47,6 +47,14 @@ internal class Vault(context: Context) {
 
 internal object ChatPolicy {
     private val keyPattern = Regex("""(?i)(?:\b(?:sk-|gsk_|AIza|csk-|sk_or_)[a-z0-9_-]{12,}|(?:authorization|api[_ -]?key|bearer)\s*[:= ]+\S{8,})""")
+    private val phone = Regex("""(?<![\w.])(?:\+\d{1,3}[\s-]?)?\(?\d{3}\)?[ -]?\d{3}[ -]?\d{4}(?![\w.])|(?<!\w)\+\d{7,15}(?!\w)""")
+    fun privateText(text: String) = phone.replace(text, "[private number]")
+    fun checkRule(rule: Automation, profiles: List<Profile>) {
+        // Local webhook authorization is legitimate, but a provider key cannot be stored in a rule.
+        val encoded = Planner.fields(rule).toString()
+        if (profiles.any { it.key.isNotEmpty() && encoded.contains(it.key) }) throw SecretInput()
+        check(Planner.fields(rule.copy(webhookHeaders = "", webhookBody = "", webhookUrl = "", jsonCommandSource = "")).toString(), profiles)
+    }
     fun check(text: String, profiles: List<Profile>) {
         if (keyPattern.containsMatchIn(text) || profiles.any { it.key.isNotEmpty() && text.contains(it.key) }) throw SecretInput()
     }
@@ -54,7 +62,7 @@ internal object ChatPolicy {
     fun progressive(raw: String, profiles: List<Profile>): String {
         check(raw, profiles)
         val boundary = raw.indexOfLast { it.isWhitespace() }
-        return if (boundary < 0) "" else visible(raw.substring(0, boundary))
+        return if (boundary < 0) "" else privateText(visible(raw.substring(0, boundary)))
     }
     fun visible(raw: String): String {
         val response = raw.trimStart()
@@ -83,6 +91,7 @@ internal class Request(
 /** All UI state belongs to the Activity ViewModel. A draft never becomes a stored rule on restore. */
 internal class Assistant(
     private val context: Context, private val scope: CoroutineScope, private val repo: AutomationRepository,
+    private val connect: () -> AiTransport = { AiTransport() },
 ) {
     private val vault = Vault(context)
     private val writes = Mutex()
@@ -196,7 +205,7 @@ internal class Assistant(
                     if (found == null || found.estimated) { error = R.string.place_link_unverified; return@launch }
                     point = found.place
                 }
-                val text = if (link != null) prompt.replace(link, "[local Maps point]") else prompt
+                val text = ChatPolicy.privateText(if (link != null) prompt.replace(link, "[local Maps point]") else prompt)
                 val previous = if (regenerate) chat.lines.dropLast(2) else chat.lines
                 val packet = buildString {
                     previous.takeLast(6).forEach {
@@ -235,7 +244,7 @@ internal class Assistant(
             try {
                 var used = request.profile
                 suspend fun ask(p: Profile): String {
-                    val connection = AiTransport()
+                    val connection = connect()
                     transport = connection
                     val buffer = StringBuilder()
                     var tick = 0L
@@ -266,7 +275,7 @@ internal class Assistant(
                 ChatPolicy.check(raw, data.profiles)
                 val reply = when {
                     raw == "OFF_TOPIC" -> context.getString(R.string.ai_topic)
-                    raw.startsWith("FLOWPILOT\n") -> ChatPolicy.visible(raw)
+                    raw.startsWith("FLOWPILOT\n") -> ChatPolicy.privateText(ChatPolicy.visible(raw))
                     else -> throw InvalidReply()
                 }
                 if (reply.isBlank() || reply.length > 6000) throw InvalidReply()
@@ -275,7 +284,7 @@ internal class Assistant(
                     withContext(Dispatchers.Default) { Planner.parse(payload, request.target, request.previous, request.point) }
                 } else null
                 if (proposal != null) {
-                    ChatPolicy.check(Planner.fields(proposal.candidate).toString(), data.profiles)
+                    ChatPolicy.checkRule(proposal.candidate, data.profiles)
                     draft = proposal
                 }
                 append(ChatLine(true, request.text), ChatLine(false, reply, used.vendor.title + " · " + used.model))
@@ -289,7 +298,7 @@ internal class Assistant(
 
     fun confirm(proposal: Proposal, reviewed: Map<String, Long>) {
         if (draft !== proposal || busy || writing) return
-        try { ChatPolicy.check(Planner.fields(proposal.candidate).toString(), data.profiles) }
+        try { ChatPolicy.checkRule(proposal.candidate, data.profiles) }
         catch (_: SecretInput) { error = R.string.ai_secret; return }
         writing = true
         scope.launch {

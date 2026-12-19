@@ -23,9 +23,15 @@ private fun readable(key: String) = key.replace(Regex("([a-z])([A-Z])"), "$1 $2"
 
 private fun details(obj: JsonObject, omit: Set<String> = emptySet()): String =
     obj.entries.filter { (key, value) ->
-        key !in omit && key !in setOf("type","event") && value != JsonNull && value.toString() !in setOf("\"\"", "[]")
+        key !in omit && key !in setOf("type","event","phoneNumber","smsRecipient","smsSenderFilter") && value != JsonNull && value.toString() !in setOf("\"\"", "[]")
     }.joinToString(" · ") { (key, value) ->
-        readable(key) + " " + ((value as? JsonPrimitive)?.content ?: value.toString()).take(100)
+        val raw = (value as? JsonPrimitive)?.content ?: value.toString()
+        val display = when (key) {
+            "scheduledMinute", "startMinute", "endMinute", "windowStartMinute", "windowEndMinute" ->
+                raw.toIntOrNull()?.let { "%02d:%02d".format(it / 60, it % 60) } ?: raw
+            else -> ChatPolicy.privateText(raw)
+        }
+        readable(key) + " " + display
     }
 
 @Composable
@@ -94,7 +100,7 @@ internal fun ReviewCard(a: Assistant, proposal: Proposal, rules: List<Automation
         details(JsonObject(config.filter { (k,v) -> k !in hidden && baseline[k] != v }))
     }
     val sensitive = rule.effectiveActions.any { it in setOf(ActionType.HTTP_WEBHOOK, ActionType.EXECUTE_JSON_COMMAND,
-        ActionType.SEND_SMS, ActionType.CALL_NUMBER, ActionType.FORCE_STOP_APP, ActionType.CREATE_CALENDAR_EVENT) }
+        ActionType.SEND_SMS, ActionType.DRAFT_SMS, ActionType.DIAL_NUMBER, ActionType.CALL_NUMBER, ActionType.FORCE_STOP_APP, ActionType.CREATE_CALENDAR_EVENT) }
     Card(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = MaterialTheme.typography.labelLarge)
