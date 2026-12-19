@@ -192,8 +192,13 @@ class ConditionStateReader(context: Context) {
                 Settings.Global.getInt(appContext.contentResolver, Settings.Global.AIRPLANE_MODE_ON) == 1
             } else null,
             isMobileDataOn = if (demand.mobileData) safe {
-                safe { appContext.getSystemService(android.telephony.TelephonyManager::class.java)?.isDataEnabled }
-                    ?: (Settings.Global.getInt(appContext.contentResolver, "mobile_data") == 1)
+                val mobile = try {
+                    if (appContext.checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) ==
+                        android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        appContext.getSystemService(android.telephony.TelephonyManager::class.java)?.isDataEnabled
+                    } else null
+                } catch (_: SecurityException) { null }
+                mobile ?: (Settings.Global.getInt(appContext.contentResolver, "mobile_data") == 1)
             } else null,
             isWifiEnabled = if (demand.wifiEnabled) safe {
                 stableWifiState((appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.wifiState)

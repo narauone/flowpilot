@@ -1,6 +1,5 @@
 package com.flowpilot.app.engine
 
-import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -17,7 +16,6 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.annotation.RequiresApi
-import com.flowpilot.app.data.model.ConditionType
 
 /** Only retain callbacks while an enabled trigger or a condition actually uses their state. */
 internal class DeviceSettingsReader(private val context: Context) {
@@ -86,7 +84,6 @@ internal class DeviceSettingsReader(private val context: Context) {
         return if (max > 0) SettingReading(audio.getStreamVolume(stream), max) else null
     }
 
-    @SuppressLint("MissingPermission") // Nearby devices is checked by RulePermissions. A denied read stays unknown.
     private fun readOne(key: String): SettingReading? {
         val resolver = context.contentResolver
         return when (key) {
@@ -99,11 +96,16 @@ internal class DeviceSettingsReader(private val context: Context) {
                 else -> null
             }
             "NFC" -> context.getSystemService(NfcManager::class.java)?.defaultAdapter?.isEnabled?.reading()
-            "BLUETOOTH" -> when (context.getSystemService(BluetoothManager::class.java)?.adapter?.state) {
-                BluetoothAdapter.STATE_ON -> true.reading()
-                BluetoothAdapter.STATE_OFF -> false.reading()
-                else -> null
-            }
+            "BLUETOOTH" -> try {
+                if (Build.VERSION.SDK_INT >= 31 &&
+                    context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) !=
+                        android.content.pm.PackageManager.PERMISSION_GRANTED) return null
+                when (context.getSystemService(BluetoothManager::class.java)?.adapter?.state) {
+                    BluetoothAdapter.STATE_ON -> true.reading()
+                    BluetoothAdapter.STATE_OFF -> false.reading()
+                    else -> null
+                }
+            } catch (_: SecurityException) { null }
             "AUTO_ROTATE" -> SettingReading(Settings.System.getInt(resolver, Settings.System.ACCELEROMETER_ROTATION))
             "AUTO_BRIGHTNESS" -> SettingReading(Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS_MODE))
             "SCREEN_BRIGHTNESS" -> SettingReading(Settings.System.getInt(resolver, Settings.System.SCREEN_BRIGHTNESS))
