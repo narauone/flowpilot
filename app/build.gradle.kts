@@ -51,7 +51,7 @@ android {
         debug {
             // Coexists with the release install instead of replacing it with a debug-signed APK.
             applicationIdSuffix = ".debug.maps3"
-            versionNameSuffix = "-dev2"
+            versionNameSuffix = "-dev3"
         }
         release {
             isMinifyEnabled = true

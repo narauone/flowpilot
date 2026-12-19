@@ -126,7 +126,12 @@ internal object MapsLinks {
         val label = query.substringBefore(",").trim()
         if (label.isBlank() || !label.any(Char::isLetter) || label.startsWith("0x") || label.contains("://")) return null
         val matches = single.label.equals(label, true) || single.address.substringBefore(",").trim().equals(label, true)
-        if (!matches && !single.address.equals(query, true)) return null
+        // Google often includes the full street address in the preview while Android returns
+        // that same address without the venue name. Require every address component to agree.
+        val expected = query.substringAfter(',', "").trim()
+        val fullAddressMatches = expected.length >= 12 && expected.any(Char::isDigit) &&
+            expected.equals(single.address.trim(), ignoreCase = true)
+        if (!matches && !fullAddressMatches && !single.address.equals(query, true)) return null
         return single.copy(label = label.take(160))
     }
 
