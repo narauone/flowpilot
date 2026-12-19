@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.flowpilot.app.R
 import com.flowpilot.app.data.model.*
 import com.flowpilot.app.permission.requiredPermissions
+import com.flowpilot.app.engine.AutomationService
 import com.flowpilot.app.ui.util.localizedLabel
 import kotlinx.serialization.json.*
 
@@ -65,6 +66,7 @@ private fun Conditions(node: ConditionNode) {
 
 @Composable
 internal fun ReviewCard(a: Assistant, proposal: Proposal, rules: List<Automation>, idle: Boolean) {
+    val running by AutomationService.running.collectAsState()
     val rule = proposal.candidate
     val op = proposal.operation
     val title = stringResource(when (op) {
@@ -122,6 +124,7 @@ internal fun ReviewCard(a: Assistant, proposal: Proposal, rules: List<Automation
             Section(Icons.Default.Tune, stringResource(R.string.advanced_options)) {
                 Text(stringResource(R.string.ai_cooldown, rule.cooldownMinutes))
                 Text(stringResource(if (rule.enabled) R.string.ai_enabled else R.string.ai_disabled))
+                if (needsCheck && rule.enabled && !running) Text(stringResource(R.string.engine_not_running), color = MaterialTheme.colorScheme.error)
                 if (permissions.isNotEmpty()) Text(stringResource(R.string.ai_permissions, permissions), style = MaterialTheme.typography.bodySmall)
             }
             if (!valid) Text(stringResource(R.string.ai_incomplete), color = MaterialTheme.colorScheme.error)

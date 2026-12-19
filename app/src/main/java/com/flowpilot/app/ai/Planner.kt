@@ -39,7 +39,7 @@ internal object Planner {
     }
     private val allowed by lazy {
         val payload = samples.values.flatMap { it.keys }.toSet()
-        (fields(example).keys - locked - payload - "stateValue") + setOf("triggers", "conditionTree")
+        (fields(example).keys - locked - payload - "stateValue") + setOf("triggers", "conditionTree", "triggerEdit", "conditionEdit")
     }
 
     val system by lazy {
@@ -62,6 +62,7 @@ internal object Planner {
         CREATE needs name, triggers (OR, 1–5), actions. UPDATE changes only supplied fields of the attached rule or pending draft. DUPLICATE copies the attached rule. DELETE, DISABLE, ENABLE take no fields. Ask the user to attach the rule if missing. Confirmation is local.
         Trigger types and parameters: $events
         Conditions (flat AND): $types. Parameters: $checks.
+        For a small parameter edit use "triggerEdit":{"index":0,"set":{"scheduledMinute":420}} or "conditionEdit":{"index":0,"set":{"batteryLevel":50}} in rule. Indexes are zero-based in display order. Preserve the type. Never use a manual target id.
         Nested alternative: "conditionTree":{"type":"group","combinator":"OR","negate":false,"children":[{"type":"leaf","condition":{"type":"BATTERY_BELOW","batteryLevel":20}},{"type":"leaf","condition":{"type":"WIFI_DISABLED"}}]}. Depth 4, 32 leaves.
         Actions grouped by capability requirements:
         $commands
@@ -88,6 +89,15 @@ internal object Planner {
         val result = json.decodeFromJsonElement(TriggerDefinition.serializer(), JsonObject(input))
         require(result.event == e && result.isValidTriggerDefinition())
         return result
+    }
+
+    private fun editItem(raw: JsonElement, size: Int): Pair<Int, JsonObject> {
+        val item = raw.jsonObject
+        require(item.keys == setOf("index", "set"))
+        val i = item.getValue("index").jsonPrimitive.int
+        val patch = item.getValue("set").jsonObject
+        require(i in 0 until size && patch.isNotEmpty() && "type" !in patch && "event" !in patch)
+        return i to patch
     }
 
     private fun bounded(raw: String) {
@@ -129,6 +139,29 @@ internal object Planner {
                 executionRevision = 0, executionLeaseToken = "", executionLeaseExpiresAt = 0, lastTriggeredAt = 0)
             else -> requireNotNull(old)
         }
+        var patched = base
+        values.remove("triggerEdit")?.let { edit ->
+            require(op == Operation.UPDATE && "triggers" !in values)
+            val list = base.normalizedTriggers().toMutableList()
+            val (i, changes) = editItem(edit, list.size)
+            val encoded = json.encodeToJsonElement(TriggerDefinition.serializer(), list[i]).jsonObject
+            val obj = JsonObject((encoded - "event") + changes + ("type" to JsonPrimitive(list[i].event.name)))
+            list[i] = trigger(obj, null)
+            patched = patched.copy(triggerDefinitions = TriggerDefinitions(items = list))
+        }
+        values.remove("conditionEdit")?.let { edit ->
+            require(op == Operation.UPDATE && "conditions" !in values && "conditionTree" !in values)
+            val list = (base.conditionTree?.flattenConditions() ?: base.conditions).toMutableList()
+            val (i, changes) = editItem(edit, list.size)
+            val encoded = json.encodeToJsonElement(RuleCondition.serializer(), list[i]).jsonObject
+            list[i] = json.decodeFromJsonElement(RuleCondition.serializer(), JsonObject(encoded + changes))
+            var cursor = 0
+            fun rewrite(node: ConditionNode): ConditionNode = when (node) {
+                is ConditionNode.Leaf -> ConditionNode.Leaf(list[cursor++])
+                is ConditionNode.Group -> node.copy(children = node.children.map(::rewrite))
+            }
+            patched = patched.copy(conditions = list, conditionTree = base.conditionTree?.let(::rewrite))
+        }
         val triggers = values.remove("triggers")?.jsonArray?.let { items ->
             require(items.size in 1..TriggerDefinitions.MAX_TRIGGERS)
             TriggerDefinitions(items = items.map { trigger(it.jsonObject, point) })
@@ -139,8 +172,8 @@ internal object Planner {
             require(values.getValue("actions").jsonArray.isNotEmpty())
             if ("actionDelays" !in values && values["actions"] != fields(base)["actions"]) values["actionDelays"] = JsonArray(emptyList())
         }
-        val decoded = json.decodeFromJsonElement(Automation.serializer(), JsonObject(fields(base) + values))
-        val rule = decoded.copy(triggerDefinitions = triggers ?: base.triggerDefinitions,
+        val decoded = json.decodeFromJsonElement(Automation.serializer(), JsonObject(fields(patched) + values))
+        val rule = decoded.copy(triggerDefinitions = triggers ?: patched.triggerDefinitions,
             action = decoded.effectiveActions.first(),
             conditions = decoded.conditionTree?.flattenConditions() ?: if ("conditionTree" in patch.rule) emptyList() else decoded.conditions
         ).normalizeTriggerStorage()
@@ -167,9 +200,27 @@ internal object Planner {
         true
     }.getOrDefault(false)
 
+    // Explicit allowlist for context. Names, coordinates, identifiers, addresses, messages and templates stay local.
+    private val sharedFields = setOf("type", "event", "batteryLevel", "target", "scheduledMinute", "scheduledDays",
+        "intervalMinutes", "startMinute", "endMinute", "days", "windowStartMinute", "windowEndMinute", "lightLux",
+        "geofenceRadiusMeters", "areaRadius", "stateValue", "temperatureC", "mediaVolumePercent", "alarmVolumePercent",
+        "notificationVolumePercent", "screenBrightnessPercent", "timerDurationSeconds", "alarmHour", "alarmMinute",
+        "soundDurationMs", "vibrationDurationMs", "vibrationAmplitude", "soundStopOnUnlock", "ttsSpeechRate")
+    private fun safe(obj: JsonObject) = JsonObject(obj.filterKeys { it in sharedFields })
     fun summary(rule: Automation) = buildString {
-        append("Triggers=" + rule.normalizedTriggers().map { it.event.name })
-        append(" Conditions=" + rule.conditions.map { it.type.name })
+        append("Triggers=" + rule.normalizedTriggers().map {
+            safe(json.encodeToJsonElement(TriggerDefinition.serializer(), it).jsonObject)
+        })
+        append(" Conditions=" + (rule.conditionTree?.flattenConditions() ?: rule.conditions).map {
+            safe(Json.encodeToJsonElement(RuleCondition.serializer(), it).jsonObject)
+        })
+        fun grouping(node: ConditionNode): String = when (node) {
+            is ConditionNode.Leaf -> node.condition.type.name
+            is ConditionNode.Group -> (if (node.negate) "NOT " else "") + node.combinator.name +
+                node.children.joinToString(",", "(", ")") { grouping(it) }
+        }
+        rule.conditionTree?.let { append(" Grouping=" + grouping(it)) }
+        append(" Settings=" + safe(Json.encodeToJsonElement(Automation.serializer(), rule).jsonObject))
         append(" Actions=" + rule.effectiveActions.map { it.name })
         append(" Delays=" + rule.effectiveActionDelays + " Cooldown=" + rule.cooldownMinutes)
         append(" Enabled=" + rule.enabled + " Permissions=" + requiredPermissions(rule))

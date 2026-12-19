@@ -10,6 +10,7 @@ import com.flowpilot.app.data.model.ExecutionHistoryEntry
 import com.flowpilot.app.data.security.SecretCipher
 import com.flowpilot.app.places.*
 import com.flowpilot.app.ui.AutomationUI
+import com.flowpilot.app.engine.AutomationService
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
@@ -123,7 +124,7 @@ internal class Assistant(
     fun configure(profile: Profile) {
         check(ready)
         profile.check()
-        ChatPolicy.check(profile.model, listOf(profile))
+        require(!profile.model.contains(profile.key) || profile.key.isEmpty())
         current = profile
         persist(data.copy(profiles = listOf(profile) + data.profiles.filterNot { it.vendor == profile.vendor },
             backup = data.backup.takeUnless { it == profile.vendor }))
@@ -197,7 +198,7 @@ internal class Assistant(
                     }
                     if (rule != null) {
                         appendLine("Attached rule: " + Planner.summary(rule))
-                        appendLine("Capability: " + ui.capability.name)
+                        appendLine("Capability: " + ui.capability.name + " Engine running: " + AutomationService.running.value)
                         appendLine("Conflicts: " + AutomationConflictAnalyzer.analyze(rule, rules.map { it.rule }).size)
                         history.firstOrNull { it.ruleId == rule.id }?.let { last ->
                             appendLine("Last run: " + last.status.name + " " + last.actions.map {
@@ -269,7 +270,10 @@ internal class Assistant(
                     val payload = raw.substringAfter("<plan>").trim()
                     withContext(Dispatchers.Default) { Planner.parse(payload, request.target, request.previous, request.point) }
                 } else null
-                if (proposal != null) draft = proposal
+                if (proposal != null) {
+                    ChatPolicy.check(Planner.fields(proposal.candidate).toString(), data.profiles)
+                    draft = proposal
+                }
                 append(ChatLine(true, request.text), ChatLine(false, reply, used.vendor.title + " · " + used.model))
                 query = ""
             } catch (e: TimeoutCancellationException) { error = R.string.ai_network }
@@ -281,6 +285,8 @@ internal class Assistant(
 
     fun confirm(proposal: Proposal, reviewed: Map<String, Long>) {
         if (draft !== proposal || busy || writing) return
+        try { ChatPolicy.check(Planner.fields(proposal.candidate).toString(), data.profiles) }
+        catch (_: SecretInput) { error = R.string.ai_secret; return }
         writing = true
         scope.launch {
             try {

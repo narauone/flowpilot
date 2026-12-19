@@ -112,7 +112,9 @@ internal object Wire {
 }
 
 /** One transport per foreground request. No automatic redirects, tool calls or response logging. */
-internal class AiTransport {
+internal class AiTransport(
+    private val open: (URL) -> HttpURLConnection = { it.openConnection() as HttpURLConnection },
+) {
     private val current = AtomicReference<HttpURLConnection?>()
     fun cancel() { current.getAndSet(null)?.disconnect() }
 
@@ -120,7 +122,7 @@ internal class AiTransport {
         withContext(Dispatchers.IO) {
             p.check()
             ensureActive()
-            val c = URL(p.base + route).openConnection() as HttpURLConnection
+            val c = open(URL(p.base + route))
             current.set(c)
             try {
                 c.instanceFollowRedirects = false

@@ -21,6 +21,16 @@ class AssistantTest {
         assertTrue(Planner.valid(next.candidate))
     }
 
+    @Test fun targetedEditsPreserveOtherTriggersAndNestedLogic() {
+        val first = create("""{"operation":"CREATE","rule":{"name":"Quiet","triggers":[{"type":"WIFI_CONNECTED","wifiSsid":"hidden-network"},{"type":"TIME_SCHEDULE","scheduledMinute":1000}],"actions":["WIFI_OFF"],"conditionTree":{"type":"group","combinator":"OR","children":[{"type":"leaf","condition":{"type":"BATTERY_ABOVE","batteryLevel":20}},{"type":"leaf","condition":{"type":"WIFI_ENABLED"}}]}}}""")
+        val next = Planner.parse("""{"operation":"UPDATE","rule":{"triggerEdit":{"index":1,"set":{"scheduledMinute":900}},"conditionEdit":{"index":0,"set":{"batteryLevel":75}}}}""",null,first,null)
+        assertEquals(first.candidate.normalizedTriggers().first(),next.candidate.normalizedTriggers().first())
+        assertEquals(900,(next.candidate.normalizedTriggers().last() as TriggerDefinition.Schedule).scheduledMinute)
+        assertEquals(75,next.candidate.conditions.first().batteryLevel)
+        assertEquals(ConditionCombinator.OR,(next.candidate.conditionTree as ConditionNode.Group).combinator)
+        assertFalse(Planner.summary(next.candidate).contains("hidden-network"))
+    }
+
     @Test fun treeAndGeoUseSelectedPoint() {
         val plan = """{"operation":"CREATE","rule":{"name":"Leave","triggers":[{"type":"GEOFENCE_EXIT"}],
             "actions":["WIFI_OFF","HOTSPOT_ON"],"conditionTree":{"type":"group","combinator":"OR","children":[
