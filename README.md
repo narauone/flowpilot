@@ -1,65 +1,56 @@
 <p align="center">
-  <img src="docs/assets/favicon.svg" width="56" height="56" alt="">
-</p>
-<h1 align="center">FlowPilot</h1>
-<p align="center">
-  <strong>Hotspot rules and place search for Android</strong><br>
-  <a href="https://github.com/narauone">@narauone</a> · Development fork
+  <img src="assets/readme/coverage.svg" width="100%" alt="FlowPilot for Android. Turn the hotspot on when 5G returns and off when the phone drops to LTE.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/narauone/flowpilot/actions/runs/51349459438/artifacts/17670672150"><img alt="Download FlowPilot Dev build 19 for the mobile network trigger" src="https://img.shields.io/badge/5G_trigger-Dev_APK-176B55?style=flat-square&amp;labelColor=202B36" height="22"></a>
-  &nbsp;
-  <a href="https://github.com/emi-ran/flowpilot/releases/latest"><img alt="Download the official FlowPilot release" src="https://img.shields.io/badge/Upstream-APK-285AA6?style=flat-square&amp;labelColor=202B36" height="22"></a>
+  <a href="https://github.com/narauone/flowpilot/actions/runs/51349459438/artifacts/17670672150"><strong>Download FlowPilot Dev</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/emi-ran/flowpilot/releases/latest">Official release</a>
 </p>
+
+On my plan in India, 5G is unlimited and 4G has a daily cap. My laptop keeps downloading when my phone falls back to LTE. Since mobile data stays on, I added a trigger to [FlowPilot](https://github.com/emi-ran/flowpilot) that detects the change in network type.
+
+## Two rules for one hotspot
+
+In **FlowPilot Dev**, choose **When → Network → Mobile network type changed**. Set **5G (NSA or SA) → 4G/LTE** to turn the hotspot off. Reverse the direction in a second rule to turn it back on.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/emi-ran/flowpilot/v2.6.0/assets/screenshots/en/home_screen.png" width="23%" align="middle" alt="FlowPilot Automations screen with the engine active">
-  &nbsp;
-  <img src="https://raw.githubusercontent.com/emi-ran/flowpilot/v2.6.0/assets/screenshots/en/create_screen.png" width="26%" align="middle" alt="New automation with empty When, Conditions and Do sections">
-  &nbsp;
-  <img src="https://raw.githubusercontent.com/emi-ran/flowpilot/v2.6.0/assets/screenshots/en/settings_screen.png" width="23%" align="middle" alt="Settings with Run history, Export backup, Import backup and Share all rules">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/readme/network-rules.svg">
+    <img src="assets/readme/network-rules.gif" width="100%" alt="Illustration of two rules: 5G to LTE turns the hotspot off after a stable change. LTE to 5G turns it back on.">
+  </picture>
 </p>
-<p align="center"><sub>Automations · Rule editor · Settings &nbsp; / &nbsp; v2.6.0</sub></p>
+<p align="center"><sub>Illustration of the configured rules · <a href="assets/readme/network-rules.svg">Static diagram</a></sub></p>
 
-## A hotspot that follows 5G
+The trigger follows the active data SIM. It waits two seconds for a stable change, ignores repeated readings and starts fresh when you switch SIMs. You can also pick 2G, 3G, 5G NSA or 5G SA individually.
 
-My mobile plan in India gives me unlimited 5G but a daily allowance on 4G. When my phone drops to LTE, my laptop keeps downloading. Mobile data stays on, so a rule that watches the data switch never fires.
+> Android can display 5G NSA while the 5G radio is idle. The indicator alone can’t tell you how your carrier bills tethering.
 
-The new trigger follows the active data SIM. In FlowPilot Dev, choose **When → Network → Mobile network type changed** and create two rules.
+### Try the network trigger
 
-| From | To | Do |
-| :--- | :--- | :--- |
-| 5G (NSA or SA) | 4G/LTE | **Turn Hotspot off** |
-| 4G/LTE | 5G (NSA or SA) | **Turn Hotspot on** |
+1. Sign in to GitHub and [download build 19](https://github.com/narauone/flowpilot/actions/runs/51349459438/artifacts/17670672150). Extract the ZIP and install `app-debug.apk` alongside the official app.
+2. Grant **Phone** permission for network detection on Android 12+.
+3. For hotspot control on Android 16+, start [Shizuku](https://shizuku.rikka.app/guide/setup/) and authorize **FlowPilot Dev**. Keep Shizuku running while the rules are enabled.
 
-You can also select 2G, 3G, 5G NSA or 5G SA individually. The trigger waits two seconds for a stable reading. It ignores duplicates and starts fresh when you switch data SIMs.
+<sub>ZIP expires March 23, 2027 · <a href="https://github.com/emi-ran/flowpilot/pull/122">PR #122</a> · <a href="https://github.com/narauone/flowpilot/tree/feature/mobile-network-type-trigger">Source</a> · <a href="https://github.com/narauone/flowpilot/actions/runs/51349459438">Checks</a></sub>
 
-> Android can display 5G NSA while the 5G radio is idle. Check your plan’s tethering terms before relying on the indicator for billing.
+## Already in the official app
 
-[Review the trigger in PR #122](https://github.com/emi-ran/flowpilot/pull/122) · [Build 19 checks](https://github.com/narauone/flowpilot/actions/runs/51349459438)
+My earlier contributions shipped in **FlowPilot 2.5.0** through [PR #111](https://github.com/emi-ran/flowpilot/pull/111). [Install the official release](https://github.com/emi-ran/flowpilot/releases/latest) for these changes.
 
-## Install
+**Start with a blank rule.** The editor used to select *App opened* for every new automation. Now you choose the first trigger yourself.
 
-**Network trigger** · [Download FlowPilot Dev (build 19)](https://github.com/narauone/flowpilot/actions/runs/51349459438/artifacts/17670672150). Sign in to GitHub, extract the ZIP and install `app-debug.apk` alongside the official app. The ZIP expires March 23, 2027. [Feature branch](https://github.com/narauone/flowpilot/tree/feature/mobile-network-type-trigger) · [Build history](https://github.com/narauone/flowpilot/actions/workflows/ci.yml?query=branch%3Afeature%2Fmobile-network-type-trigger)
+<p align="center">
+  <img src="assets/readme/editor.webp" width="100%" alt="Editor comparison. The old When section had App opened selected. The new one has an empty Add trigger control aligned with Add condition and Add action.">
+</p>
 
-- **Network detection** needs Android 12+ and Phone permission.
-- **Hotspot control** needs Android 16+ and a running [Shizuku](https://shizuku.rikka.app/guide/setup/) service. Authorize **FlowPilot Dev** in Shizuku.
+**Use a place by name.** Share a library pin from Google Maps, choose **Entered location area → Use shared Maps link**, confirm the pin and add **Sound profile: Silent**. You can also search by name with Android or OpenStreetMap without an API key.
 
-**Maps, device triggers and backup fixes** · [Install the official release](https://github.com/emi-ran/flowpilot/releases/latest).
+**Watch the Wi-Fi switch.** Trigger a rule as soon as Wi-Fi turns on, even if the phone never joins a network. Other additions include hotspot and lock states, brightness, volume and screen timeout.
 
-## What landed in FlowPilot 2.5.0
-
-[Merged PR #111](https://github.com/emi-ran/flowpilot/pull/111) · [Release notes](https://github.com/emi-ran/flowpilot/blob/v2.6.0/CHANGELOG.md#250---2026-12-20)
-
-**Silence your phone at the library.** Share the library’s pin from Google Maps to FlowPilot, choose **Entered location area**, then tap **Use shared Maps link**. Confirm the pin and add **Sound profile: Silent**. You can also search by name with Android or OpenStreetMap without an API key.
-
-**Detect Wi-Fi power changes.** The *Wi-Fi turned on* trigger fires even if the phone never joins a network. I also added hotspot state detection, device lock checks and targets for brightness, volume and screen timeout.
-
-**Start with an empty rule.** Choose your first trigger without deleting a default one. The editor also rechecks background location access when you return from Android Settings.
-
-**Backup and sharing.** I fixed a crash after tapping **Continue** during export, import or sharing. Android’s file picker lets you choose where to save or restore a backup.
+**Permission and backup fixes.** The editor rechecks location access when you return from Android Settings. I also fixed a crash that affected export, import and sharing after tapping **Continue**.
 
 ---
 
-[FlowPilot](https://github.com/emi-ran/flowpilot) by [@emi-ran](https://github.com/emi-ran) and contributors · [Original screenshots](https://github.com/emi-ran/flowpilot/tree/v2.6.0/assets/screenshots/en) · [GPL-3.0](LICENSE)
+Fork by [@narauone](https://github.com/narauone) · [FlowPilot](https://github.com/emi-ran/flowpilot) by [@emi-ran](https://github.com/emi-ran) and contributors · [GPL-3.0](LICENSE)
+
+<sub>Editor screenshots cropped from the <a href="https://github.com/narauone/flowpilot/blob/4a681d34e93182ce5383883b328228f2d177f2e8/assets/screenshots/en/create_screen.png">earlier editor</a> and <a href="https://github.com/emi-ran/flowpilot/blob/v2.6.0/assets/screenshots/en/create_screen.png">FlowPilot v2.6.0</a>.</sub>

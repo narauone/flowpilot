@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="184" viewBox="0 0 1200 184" role="img" aria-labelledby="title desc">
+  <title id="title">Two rules for a mobile hotspot</title>
+  <desc id="desc">A switch from 5G to LTE turns the hotspot off. The return to 5G turns it back on.</desc>
+  <rect width="1200" height="184" rx="24" fill="#EAF1FF"/>
+  <path stroke="#B6C8E5" stroke-width="2" d="M600 34V150"/>
+  <g fill="#091B34" font-family="Arial, sans-serif" font-weight="bold" font-size="52">
+    <g id="fall-back">
+      <text x="60" y="90">5G</text>
+      <path d="M170 72H234M217 55L234 72 217 89" stroke="#2B5EA7" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" fill="none"/>
+      <text x="270" y="90">LTE</text>
+      <text x="60" y="142" font-size="35" font-weight="normal">Hotspot off</text>
+      <rect x="416" y="56" width="120" height="72" rx="36" fill="#D5E0F2" stroke="#445A78" stroke-width="4"/>
+      <circle cx="452" cy="92" r="21" fill="#445A78"/>
+    </g>
+    <g id="return-to-5g" transform="translate(600 0)">
+      <text x="60" y="90">LTE</text>
+      <path d="M190 72H254M237 55L254 72 237 89" stroke="#2B5EA7" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" fill="none"/>
+      <text x="290" y="90">5G</text>
+      <text x="60" y="142" font-size="35" font-weight="normal">Hotspot on</text>
+      <rect x="414" y="54" width="124" height="76" rx="38" fill="#2B5EA7"/>
+      <circle cx="500" cy="92" r="28" fill="white"/>
+    </g>
+  </g>
+</svg>

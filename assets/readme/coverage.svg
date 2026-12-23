@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="450" viewBox="0 0 1200 450" role="img" aria-labelledby="title desc">
+  <title id="title">FlowPilot · Android automation by narauone</title>
+  <desc id="desc">A road winds across the hills towards a cellular tower. A 5G to LTE change turns the hotspot off. The reverse rule turns it back on.</desc>
+  <defs>
+    <clipPath id="page"><rect width="1200" height="450" rx="26"/></clipPath>
+    <path id="pine" d="M0 -100L-10 -66 -5 -68 -17 -41 -10 -44 -24 -12 -4 -16 -3 2 3 2 4 -16 22 -11 10 -44 17 -40 5 -69 10 -66Z"/>
+  </defs>
+  <g clip-path="url(#page)">
+    <rect width="1200" height="450" fill="#091B34"/>
+    <!-- Evening sky over the coverage area -->
+    <circle cx="856" cy="265" r="147" fill="#FBC65E"/>
+    <g fill="#FBEBCB">
+      <path d="M666 191h54c8 -10 16 -11 25 -11 8 -16 42 -20 58 -1 13 -5 28 1 32 9l33 3Z"/>
+      <path d="M832 217h76c9 -6 16 -7 24 -5 11 -18 44 -19 55 -3 14 -2 24 2 29 6l38 2Z"/>
+    </g>
+    <path d="M743 89q10 -2 16 5q4 -10 14 -13 M790 70q7 -1 11 3q2 -6 10 -8 M707 65q7 -1 11 3q2 -6 10 -8" stroke="#8AB4F8" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+    <g id="mountains">
+      <path d="M510 340L637 237 655 241 697 212 759 261 811 244 860 268 933 223 972 238 1081 198 1200 244V450H510Z" fill="#8AB4F8"/>
+      <path d="M523 362L699 241 687 263 712 254 761 274 834 310 967 248 1003 265 1090 199 1200 178V450H523Z" fill="#437AC2"/>
+      <path d="M341 450L521 337 576 326 680 287 735 304 809 328 896 306 963 279 1015 253 1056 242 1104 249 1200 210V450Z" fill="#254F8B"/>
+    </g>
+    <g id="cell-tower" transform="translate(1040 116)" fill="none" stroke="#D8EAFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-25 139L0 0 25 139M-12 69H12L-18 99H18L-25 136M-12 69L18 99M-18 99L25 136M-7 40L12 69M7 40L-12 69"/>
+      <path d="M-12 40H12M-15 33V48M15 33V48" stroke-width="6"/>
+      <circle r="8" fill="#FBC65E" stroke="none"/>
+      <path d="M-19 -19A27 27 0 0 0 -19 19M19 -19A27 27 0 0 1 19 19M-34 -34A48 48 0 0 0 -34 34M34 -34A48 48 0 0 1 34 34M-49 -49A69 69 0 0 0 -49 49M49 -49A69 69 0 0 1 49 49" stroke="#8AB4F8" stroke-width="6"/>
+    </g>
+    <path d="M712 379Q886 303 987 262Q1042 236 1089 249L1200 206V450H712Z" fill="#153565"/>
+    <g fill="#153565">
+      <use xlink:href="#pine" transform="translate(1082 257) scale(0.31)"/>
+      <use xlink:href="#pine" transform="translate(1092 253) scale(0.50)"/>
+      <use xlink:href="#pine" transform="translate(1103 249) scale(0.28)"/>
+      <use xlink:href="#pine" transform="translate(1111 246) scale(0.26)"/>
+      <use xlink:href="#pine" transform="translate(1119 242) scale(0.52)"/>
+      <use xlink:href="#pine" transform="translate(1126 240) scale(0.43)"/>
+      <use xlink:href="#pine" transform="translate(1134 237) scale(0.32)"/>
+      <use xlink:href="#pine" transform="translate(1143 233) scale(0.57)"/>
+      <use xlink:href="#pine" transform="translate(1153 229) scale(0.20)"/>
+      <use xlink:href="#pine" transform="translate(1161 226) scale(0.26)"/>
+      <use xlink:href="#pine" transform="translate(1172 222) scale(0.55)"/>
+      <use xlink:href="#pine" transform="translate(1183 217) scale(0.56)"/>
+      <use xlink:href="#pine" transform="translate(1193 213) scale(0.62)"/>
+      <use xlink:href="#pine" transform="translate(923 297) scale(0.17)"/>
+      <use xlink:href="#pine" transform="translate(931 294) scale(0.23)"/>
+      <use xlink:href="#pine" transform="translate(938 290) scale(0.25)"/>
+      <use xlink:href="#pine" transform="translate(944 288) scale(0.20)"/>
+      <use xlink:href="#pine" transform="translate(951 285) scale(0.19)"/>
+      <use xlink:href="#pine" transform="translate(956 283) scale(0.31)"/>
+      <use xlink:href="#pine" transform="translate(963 279) scale(0.35)"/>
+      <use xlink:href="#pine" transform="translate(971 276) scale(0.25)"/>
+      <use xlink:href="#pine" transform="translate(978 273) scale(0.14)"/>
+      <use xlink:href="#pine" transform="translate(985 270) scale(0.22)"/>
+      <use xlink:href="#pine" transform="translate(990 267) scale(0.16)"/>
+      <use xlink:href="#pine" transform="translate(997 264) scale(0.17)"/>
+      <use xlink:href="#pine" transform="translate(1003 262) scale(0.26)"/>
+      <use xlink:href="#pine" transform="translate(1009 259) scale(0.14)"/>
+      <use xlink:href="#pine" transform="translate(1016 256) scale(0.17)"/>
+    </g>
+    <path d="M0 450V411Q343 426 521 376Q674 307 803 342Q882 368 1001 388L1200 450Z" fill="#102D53"/>
+    <g fill="#102D53">
+      <use xlink:href="#pine" transform="translate(510 390) scale(0.27)"/>
+      <use xlink:href="#pine" transform="translate(519 387) scale(0.21)"/>
+      <use xlink:href="#pine" transform="translate(529 384) scale(0.59)"/>
+      <use xlink:href="#pine" transform="translate(537 382) scale(0.49)"/>
+      <use xlink:href="#pine" transform="translate(549 378) scale(0.20)"/>
+      <use xlink:href="#pine" transform="translate(556 376) scale(0.52)"/>
+      <use xlink:href="#pine" transform="translate(567 373) scale(0.45)"/>
+      <use xlink:href="#pine" transform="translate(575 370) scale(0.36)"/>
+      <use xlink:href="#pine" transform="translate(586 367) scale(0.56)"/>
+      <use xlink:href="#pine" transform="translate(597 364) scale(0.27)"/>
+      <use xlink:href="#pine" transform="translate(608 360) scale(0.34)"/>
+      <use xlink:href="#pine" transform="translate(618 357) scale(0.24)"/>
+      <use xlink:href="#pine" transform="translate(630 354) scale(0.44)"/>
+      <use xlink:href="#pine" transform="translate(641 350) scale(0.27)"/>
+      <use xlink:href="#pine" transform="translate(651 347) scale(0.43)"/>
+      <use xlink:href="#pine" transform="translate(660 344) scale(0.33)"/>
+      <use xlink:href="#pine" transform="translate(671 341) scale(0.33)"/>
+      <use xlink:href="#pine" transform="translate(675 340) scale(0.12)"/>
+      <use xlink:href="#pine" transform="translate(682 340) scale(0.11)"/>
+      <use xlink:href="#pine" transform="translate(688 341) scale(0.10)"/>
+      <use xlink:href="#pine" transform="translate(695 341) scale(0.19)"/>
+      <use xlink:href="#pine" transform="translate(701 341) scale(0.09)"/>
+      <use xlink:href="#pine" transform="translate(708 342) scale(0.15)"/>
+      <use xlink:href="#pine" transform="translate(712 342) scale(0.09)"/>
+      <use xlink:href="#pine" transform="translate(721 342) scale(0.11)"/>
+      <use xlink:href="#pine" transform="translate(727 343) scale(0.14)"/>
+      <use xlink:href="#pine" transform="translate(733 343) scale(0.10)"/>
+      <use xlink:href="#pine" transform="translate(740 343) scale(0.16)"/>
+      <use xlink:href="#pine" transform="translate(747 344) scale(0.09)"/>
+      <use xlink:href="#pine" transform="translate(753 344) scale(0.18)"/>
+      <use xlink:href="#pine" transform="translate(762 345) scale(0.19)"/>
+      <use xlink:href="#pine" transform="translate(768 345) scale(0.22)"/>
+      <use xlink:href="#pine" transform="translate(774 345) scale(0.09)"/>
+      <use xlink:href="#pine" transform="translate(780 345) scale(0.26)"/>
+      <use xlink:href="#pine" transform="translate(788 346) scale(0.14)"/>
+    </g>
+    <path d="M483 450Q556 391 695 369Q880 340 984 337Q1093 333 1200 279V450Z" fill="#2B5EA7"/>
+    <g id="switchback">
+      <path d="M632 450C729 395 1065 400 871 365C750 342 831 328 871 320C905 312 930 314 971 307C946 316 795 323 839 342C880 359 1082 371 980 404C939 418 841 428 813 450Z" fill="#E4EFFF"/>
+      <path d="M716 456C829 403 1077 393 892 361C771 340 835 329 880 320" fill="none" stroke="#2B5EA7" stroke-width="3" stroke-dasharray="30 18"/>
+    </g>
+    <g fill="#07182F">
+      <path d="M0 394Q264 392 410 414Q548 402 617 394L715 377 760 378Q635 411 604 450H0ZM913 450Q1024 401 1064 356L1200 316V450Z"/>
+      <use xlink:href="#pine" transform="translate(1030 393) scale(1.06)"/>
+      <use xlink:href="#pine" transform="translate(1042 389) scale(0.85)"/>
+      <use xlink:href="#pine" transform="translate(1055 384) scale(0.56)"/>
+      <use xlink:href="#pine" transform="translate(1067 380) scale(0.53)"/>
+      <use xlink:href="#pine" transform="translate(1079 375) scale(0.39)"/>
+      <use xlink:href="#pine" transform="translate(1092 371) scale(0.43)"/>
+      <use xlink:href="#pine" transform="translate(1108 365) scale(0.86)"/>
+      <use xlink:href="#pine" transform="translate(1118 361) scale(1.00)"/>
+      <use xlink:href="#pine" transform="translate(1129 357) scale(0.76)"/>
+      <use xlink:href="#pine" transform="translate(1144 352) scale(0.64)"/>
+      <use xlink:href="#pine" transform="translate(1156 348) scale(0.72)"/>
+      <use xlink:href="#pine" transform="translate(1167 344) scale(1.07)"/>
+      <use xlink:href="#pine" transform="translate(1177 340) scale(1.04)"/>
+      <use xlink:href="#pine" transform="translate(1189 336) scale(0.61)"/>
+      <use xlink:href="#pine" transform="translate(1202 331) scale(0.39)"/>
+      <use xlink:href="#pine" transform="translate(365 423) scale(0.21)"/>
+      <use xlink:href="#pine" transform="translate(374 422) scale(0.35)"/>
+      <use xlink:href="#pine" transform="translate(386 421) scale(0.13)"/>
+      <use xlink:href="#pine" transform="translate(395 420) scale(0.15)"/>
+      <use xlink:href="#pine" transform="translate(406 419) scale(0.20)"/>
+      <use xlink:href="#pine" transform="translate(418 418) scale(0.26)"/>
+      <use xlink:href="#pine" transform="translate(425 417) scale(0.12)"/>
+      <use xlink:href="#pine" transform="translate(433 416) scale(0.35)"/>
+      <use xlink:href="#pine" transform="translate(440 416) scale(0.24)"/>
+      <use xlink:href="#pine" transform="translate(449 415) scale(0.21)"/>
+      <use xlink:href="#pine" transform="translate(459 414) scale(0.17)"/>
+      <use xlink:href="#pine" transform="translate(470 413) scale(0.29)"/>
+      <use xlink:href="#pine" transform="translate(482 412) scale(0.25)"/>
+      <use xlink:href="#pine" transform="translate(493 411) scale(0.23)"/>
+      <use xlink:href="#pine" transform="translate(503 410) scale(0.28)"/>
+      <use xlink:href="#pine" transform="translate(514 409) scale(0.35)"/>
+      <use xlink:href="#pine" transform="translate(521 408) scale(0.15)"/>
+      <use xlink:href="#pine" transform="translate(530 407) scale(0.33)"/>
+      <use xlink:href="#pine" transform="translate(540 406) scale(0.20)"/>
+      <use xlink:href="#pine" transform="translate(552 405) scale(0.19)"/>
+      <use xlink:href="#pine" transform="translate(559 404) scale(0.13)"/>
+      <use xlink:href="#pine" transform="translate(565 404) scale(0.31)"/>
+      <use xlink:href="#pine" transform="translate(572 403) scale(0.31)"/>
+      <use xlink:href="#pine" transform="translate(584 402) scale(0.38)"/>
+      <use xlink:href="#pine" transform="translate(595 401) scale(0.23)"/>
+      <use xlink:href="#pine" transform="translate(605 400) scale(0.34)"/>
+    </g>
+    <g id="identity" fill="#F4F8FF" font-family="Arial, sans-serif">
+      <path d="M60 24L36 58H50L46 84L72 50H56Z" transform="translate(45 45) scale(.72)" fill="#8AB4F8"/>
+      <text x="121" y="92" font-size="22" font-weight="bold" letter-spacing="3" fill="#B5CFFF">ANDROID AUTOMATION</text>
+      <!-- FlowPilot wordmark, Manrope Bold -->
+      <path d="M73.82 229V138.28H128.44V153.46H89V176.08H120.88V191.2H89V229ZM136.04 229V136.39H151.22V229ZM195.18 230.89Q184.97 230.89 177.35 226.29Q169.72 221.69 165.53 213.6Q161.34 205.5 161.34 194.98Q161.34 184.27 165.63 176.21Q169.91 168.14 177.54 163.61Q185.16 159.07 195.18 159.07Q205.44 159.07 213.07 163.67Q220.69 168.27 224.91 176.36Q229.13 184.46 229.13 194.98Q229.13 205.56 224.88 213.66Q220.63 221.75 213 226.32Q205.38 230.89 195.18 230.89ZM195.18 216.65Q204.25 216.65 208.66 210.6Q213.07 204.56 213.07 194.98Q213.07 185.09 208.59 179.2Q204.12 173.31 195.18 173.31Q189.06 173.31 185.13 176.05Q181.19 178.79 179.3 183.67Q177.41 188.55 177.41 194.98Q177.41 204.87 181.91 210.76Q186.42 216.65 195.18 216.65ZM252.48 229 231.69 160.83 246.56 160.96 259.85 204.62 273.33 160.96H286.12L299.54 204.62L312.9 160.96H327.77L306.98 229H295.13L279.7 182.19L264.33 229ZM334.11 229V138.28H371.59Q372.91 138.28 374.99 138.37Q377.07 138.47 378.84 138.78Q386.71 139.98 391.85 144.01Q396.98 148.05 399.47 154.19Q401.96 160.33 401.96 167.83Q401.96 175.26 399.44 181.4Q396.92 187.55 391.78 191.58Q386.65 195.61 378.84 196.81Q377.07 197.06 374.96 197.19Q372.85 197.31 371.59 197.31H349.29V229ZM349.29 183.14H370.96Q372.22 183.14 373.8 183.01Q375.37 182.88 376.69 182.51Q380.47 181.56 382.65 179.17Q384.82 176.77 385.74 173.75Q386.65 170.72 386.65 167.83Q386.65 164.93 385.74 161.87Q384.82 158.82 382.65 156.42Q380.47 154.03 376.69 153.08Q375.37 152.71 373.8 152.61Q372.22 152.52 370.96 152.52H349.29ZM410.82 150.63V136.7H426V150.63ZM410.82 229V160.96H426V229ZM441.16 229V136.39H456.34V229ZM500.3 230.89Q490.09 230.89 482.47 226.29Q474.84 221.69 470.65 213.6Q466.46 205.5 466.46 194.98Q466.46 184.27 470.75 176.21Q475.03 168.14 482.66 163.61Q490.28 159.07 500.3 159.07Q510.56 159.07 518.19 163.67Q525.81 168.27 530.03 176.36Q534.25 184.46 534.25 194.98Q534.25 205.56 530 213.66Q525.75 221.75 518.12 226.32Q510.5 230.89 500.3 230.89ZM500.3 216.65Q509.37 216.65 513.78 210.6Q518.19 204.56 518.19 194.98Q518.19 185.09 513.71 179.2Q509.24 173.31 500.3 173.31Q494.18 173.31 490.25 176.05Q486.31 178.79 484.42 183.67Q482.53 188.55 482.53 194.98Q482.53 204.87 487.03 210.76Q491.54 216.65 500.3 216.65ZM582.99 229Q576.25 230.26 569.79 230.1Q563.34 229.94 558.23 227.71Q553.13 225.47 550.48 220.62Q548.15 216.21 548.03 211.61Q547.9 207.01 547.9 201.22V142.06H563.02V200.34Q563.02 204.43 563.11 207.52Q563.21 210.6 564.41 212.56Q566.67 216.34 571.65 216.78Q576.63 217.22 582.99 216.27ZM535.55 172.87V160.96H582.99V172.87Z"/>
+      <text x="70" y="303" font-size="37" font-weight="bold">5G returns. Hotspot on.</text>
+      <text x="70" y="352" font-size="37" fill="#B5CFFF">Back to LTE. Hotspot off.</text>
+    </g>
+  </g>
+</svg>
